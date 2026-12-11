@@ -454,6 +454,9 @@ body {
   text-align: center;
 }
 .footer p { margin: 0; font-size: 0.92rem; }
+.footer-dev { margin-top: 8px !important; font-size: 0.88rem !important; color: var(--text); }
+.footer-dev a { color: var(--primary); text-decoration: none; }
+.footer-dev a:hover { text-decoration: underline; }
 .footer-sub { margin-top: 6px !important; font-size: 0.8rem !important; color: var(--muted); }
 
 @media (max-width: 860px) {
