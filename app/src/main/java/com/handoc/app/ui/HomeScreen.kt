@@ -56,15 +56,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.handoc.app.R
 import com.handoc.app.data.RecentDocumentEntity
 import com.handoc.app.model.DocumentTemplate
 import com.handoc.app.model.DraftInfo
 import com.handoc.app.ui.theme.BadgeHwpColor
 import com.handoc.app.ui.theme.BadgeHwpxColor
+import com.handoc.app.ui.theme.BrandBlue
+import com.handoc.app.ui.theme.BrandSky
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -115,17 +120,40 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(
-                            text = "HanDoc",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "rHWP 원본 조판 · 편집 · 서명 · PDF 변환",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        colors = listOf(BrandBlue, BrandSky)
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                                contentDescription = "HanDoc 아이콘",
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(44.dp)
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = "HanDoc",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "한글 문서 뷰어 · 편집 · 서명 · 출력",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 },
                 actions = {
@@ -272,7 +300,7 @@ fun HomeScreen(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "100% 오프라인(rHWP 엔진 + 한글 폰트 내장) · 외부 서버 전송 없음",
+                            text = "100% 오프라인 기기 내 처리 · 외부 서버 전송 없음",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
