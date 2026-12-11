@@ -47,69 +47,94 @@ object HwpxBlankCreator {
   </hp:p>
   <hp:p id="5" paraPrIDRef="0" styleIDRef="0">
     <hp:run charPrIDRef="0">
-      <hp:tbl id="100" rowCnt="4" colCnt="3" cellSpacing="0" borderFillIDRef="1">
-        <hp:sz width="48000" height="12000"/>
+      <hp:tbl id="100" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="1" rowCnt="4" colCnt="3" cellSpacing="0" borderFillIDRef="1" noAdjust="0">
+        <hp:sz width="48000" widthRelTo="ABSOLUTE" height="12000" heightRelTo="ABSOLUTE" protect="0"/>
+        <hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>
+        <hp:outMargin left="140" right="140" top="140" bottom="140"/>
+        <hp:inMargin left="510" right="510" top="141" bottom="141"/>
         <hp:tr>
           <hp:tc borderFillIDRef="2">
+            <hp:cellAddr colAddr="0" rowAddr="0"/>
             <hp:cellSpan colSpan="1" rowSpan="1"/>
             <hp:cellSz width="12000" height="3000"/>
+            <hp:cellMargin left="510" right="510" top="141" bottom="141"/>
             <hp:subList><hp:p paraPrIDRef="1"><hp:run charPrIDRef="2"><hp:t>항목</hp:t></hp:run></hp:p></hp:subList>
           </hp:tc>
           <hp:tc borderFillIDRef="2">
+            <hp:cellAddr colAddr="1" rowAddr="0"/>
             <hp:cellSpan colSpan="1" rowSpan="1"/>
             <hp:cellSz width="18000" height="3000"/>
+            <hp:cellMargin left="510" right="510" top="141" bottom="141"/>
             <hp:subList><hp:p paraPrIDRef="1"><hp:run charPrIDRef="2"><hp:t>지원 기능</hp:t></hp:run></hp:p></hp:subList>
           </hp:tc>
           <hp:tc borderFillIDRef="2">
+            <hp:cellAddr colAddr="2" rowAddr="0"/>
             <hp:cellSpan colSpan="1" rowSpan="1"/>
             <hp:cellSz width="18000" height="3000"/>
+            <hp:cellMargin left="510" right="510" top="141" bottom="141"/>
             <hp:subList><hp:p paraPrIDRef="1"><hp:run charPrIDRef="2"><hp:t>비고</hp:t></hp:run></hp:p></hp:subList>
           </hp:tc>
         </hp:tr>
         <hp:tr>
           <hp:tc borderFillIDRef="1">
+            <hp:cellAddr colAddr="0" rowAddr="1"/>
             <hp:cellSpan colSpan="1" rowSpan="1"/>
             <hp:cellSz width="12000" height="3000"/>
+            <hp:cellMargin left="510" right="510" top="141" bottom="141"/>
             <hp:subList><hp:p paraPrIDRef="1"><hp:run charPrIDRef="0"><hp:t>열기 / 읽기</hp:t></hp:run></hp:p></hp:subList>
           </hp:tc>
           <hp:tc borderFillIDRef="1">
+            <hp:cellAddr colAddr="1" rowAddr="1"/>
             <hp:cellSpan colSpan="1" rowSpan="1"/>
             <hp:cellSz width="18000" height="3000"/>
+            <hp:cellMargin left="510" right="510" top="141" bottom="141"/>
             <hp:subList><hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>HWP 5.0 및 HWPX 문서</hp:t></hp:run></hp:p></hp:subList>
           </hp:tc>
           <hp:tc borderFillIDRef="1">
+            <hp:cellAddr colAddr="2" rowAddr="1"/>
             <hp:cellSpan colSpan="1" rowSpan="1"/>
             <hp:cellSz width="18000" height="3000"/>
-            <hp:subList><hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>모바일 맞춤 / A4 용지 전환</hp:t></hp:run></hp:p></hp:subList>
+            <hp:cellMargin left="510" right="510" top="141" bottom="141"/>
+            <hp:subList><hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>원본 조판 / 화면 맞춤</hp:t></hp:run></hp:p></hp:subList>
           </hp:tc>
         </hp:tr>
         <hp:tr>
           <hp:tc borderFillIDRef="1">
+            <hp:cellAddr colAddr="0" rowAddr="2"/>
             <hp:cellSpan colSpan="1" rowSpan="1"/>
             <hp:cellSz width="12000" height="3000"/>
+            <hp:cellMargin left="510" right="510" top="141" bottom="141"/>
             <hp:subList><hp:p paraPrIDRef="1"><hp:run charPrIDRef="0"><hp:t>간편 수정</hp:t></hp:run></hp:p></hp:subList>
           </hp:tc>
           <hp:tc borderFillIDRef="1">
+            <hp:cellAddr colAddr="1" rowAddr="2"/>
             <hp:cellSpan colSpan="1" rowSpan="1"/>
             <hp:cellSz width="18000" height="3000"/>
+            <hp:cellMargin left="510" right="510" top="141" bottom="141"/>
             <hp:subList><hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>문단·표 셀 수정 및 찾기/바꾸기</hp:t></hp:run></hp:p></hp:subList>
           </hp:tc>
           <hp:tc borderFillIDRef="1">
+            <hp:cellAddr colAddr="2" rowAddr="2"/>
             <hp:cellSpan colSpan="1" rowSpan="1"/>
             <hp:cellSz width="18000" height="3000"/>
-            <hp:subList><hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>굵기·크기·색상·정렬 지원</hp:t></hp:run></hp:p></hp:subList>
+            <hp:cellMargin left="510" right="510" top="141" bottom="141"/>
+            <hp:subList><hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>서식 · S펜 서명 · 사진 삽입</hp:t></hp:run></hp:p></hp:subList>
           </hp:tc>
         </hp:tr>
         <hp:tr>
           <hp:tc borderFillIDRef="1">
+            <hp:cellAddr colAddr="0" rowAddr="3"/>
             <hp:cellSpan colSpan="1" rowSpan="1"/>
             <hp:cellSz width="12000" height="3000"/>
+            <hp:cellMargin left="510" right="510" top="141" bottom="141"/>
             <hp:subList><hp:p paraPrIDRef="1"><hp:run charPrIDRef="0"><hp:t>저장 / 출력</hp:t></hp:run></hp:p></hp:subList>
           </hp:tc>
           <hp:tc borderFillIDRef="1">
+            <hp:cellAddr colAddr="1" rowAddr="3"/>
             <hp:cellSpan colSpan="2" rowSpan="1"/>
             <hp:cellSz width="36000" height="3000"/>
-            <hp:subList><hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>원본 서식 유지 저장, 공유, Wi-Fi 프린터 출력 및 PDF 변환</hp:t></hp:run></hp:p></hp:subList>
+            <hp:cellMargin left="510" right="510" top="141" bottom="141"/>
+            <hp:subList><hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>암호 저장, PNG 공유, 무선 프린터 출력 및 A4 PDF 변환</hp:t></hp:run></hp:p></hp:subList>
           </hp:tc>
         </hp:tr>
       </hp:tbl>

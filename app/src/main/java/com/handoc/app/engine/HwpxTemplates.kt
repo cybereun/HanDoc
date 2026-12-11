@@ -59,21 +59,24 @@ object HwpxTemplates {
   </hp:p>
   <hp:p id="2" paraPrIDRef="0" styleIDRef="0">
     <hp:run charPrIDRef="0">
-      <hp:tbl id="101" rowCnt="3" colCnt="4" cellSpacing="0" borderFillIDRef="1">
-        <hp:sz width="48000" height="9000"/>
+      <hp:tbl id="101" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="1" rowCnt="3" colCnt="4" cellSpacing="0" borderFillIDRef="1" noAdjust="0">
+        <hp:sz width="48000" widthRelTo="ABSOLUTE" height="9000" heightRelTo="ABSOLUTE" protect="0"/>
+        <hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>
+        <hp:outMargin left="140" right="140" top="140" bottom="140"/>
+        <hp:inMargin left="510" right="510" top="141" bottom="141"/>
         <hp:tr>
-          ${cell(9000, "2", "1", "2", "일 시")}
-          ${cell(15000, "1", "0", "0", "$today 14:00")}
-          ${cell(9000, "2", "1", "2", "장 소")}
-          ${cell(15000, "1", "0", "0", "회의실")}
+          ${cell(0, 0, 9000, "2", "1", "2", "일 시")}
+          ${cell(1, 0, 15000, "1", "0", "0", "$today 14:00")}
+          ${cell(2, 0, 9000, "2", "1", "2", "장 소")}
+          ${cell(3, 0, 15000, "1", "0", "0", "회의실")}
         </hp:tr>
         <hp:tr>
-          ${cell(9000, "2", "1", "2", "참석자")}
-          ${cell(39000, "1", "0", "0", "홍길동, 김철수, 이영희", colSpan = 3)}
+          ${cell(0, 1, 9000, "2", "1", "2", "참석자")}
+          ${cell(1, 1, 39000, "1", "0", "0", "홍길동, 김철수, 이영희", colSpan = 3)}
         </hp:tr>
         <hp:tr>
-          ${cell(9000, "2", "1", "2", "안 건")}
-          ${cell(39000, "1", "0", "0", "주요 추진 일정 및 업무 분장 협의", colSpan = 3)}
+          ${cell(0, 2, 9000, "2", "1", "2", "안 건")}
+          ${cell(1, 2, 39000, "1", "0", "0", "주요 추진 일정 및 업무 분장 협의", colSpan = 3)}
         </hp:tr>
       </hp:tbl>
     </hp:run>
@@ -99,17 +102,20 @@ object HwpxTemplates {
   </hp:p>
   <hp:p id="2" paraPrIDRef="0" styleIDRef="0">
     <hp:run charPrIDRef="0">
-      <hp:tbl id="102" rowCnt="2" colCnt="4" cellSpacing="0" borderFillIDRef="1">
-        <hp:sz width="48000" height="6000"/>
+      <hp:tbl id="102" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="1" rowCnt="2" colCnt="4" cellSpacing="0" borderFillIDRef="1" noAdjust="0">
+        <hp:sz width="48000" widthRelTo="ABSOLUTE" height="6000" heightRelTo="ABSOLUTE" protect="0"/>
+        <hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>
+        <hp:outMargin left="140" right="140" top="140" bottom="140"/>
+        <hp:inMargin left="510" right="510" top="141" bottom="141"/>
         <hp:tr>
-          ${cell(9000, "2", "1", "2", "작성일")}
-          ${cell(15000, "1", "0", "0", today)}
-          ${cell(9000, "2", "1", "2", "작성자")}
-          ${cell(15000, "1", "0", "0", "홍길동")}
+          ${cell(0, 0, 9000, "2", "1", "2", "작성일")}
+          ${cell(1, 0, 15000, "1", "0", "0", today)}
+          ${cell(2, 0, 9000, "2", "1", "2", "작성자")}
+          ${cell(3, 0, 15000, "1", "0", "0", "홍길동")}
         </hp:tr>
         <hp:tr>
-          ${cell(9000, "2", "1", "2", "제 목")}
-          ${cell(39000, "1", "0", "0", "주간 업무 추진 현황 보고", colSpan = 3)}
+          ${cell(0, 1, 9000, "2", "1", "2", "제 목")}
+          ${cell(1, 1, 39000, "1", "0", "0", "주간 업무 추진 현황 보고", colSpan = 3)}
         </hp:tr>
       </hp:tbl>
     </hp:run>
@@ -135,13 +141,15 @@ object HwpxTemplates {
 </hs:sec>""".trimIndent()
 
     private fun cell(
+        colAddr: Int,
+        rowAddr: Int,
         width: Int,
         borderFillId: String,
         paraPrId: String,
         charPrId: String,
         text: String,
         colSpan: Int = 1
-    ): String = """<hp:tc borderFillIDRef="$borderFillId"><hp:cellSpan colSpan="$colSpan" rowSpan="1"/><hp:cellSz width="$width" height="3000"/><hp:subList><hp:p paraPrIDRef="$paraPrId"><hp:run charPrIDRef="$charPrId"><hp:t>$text</hp:t></hp:run></hp:p></hp:subList></hp:tc>"""
+    ): String = """<hp:tc borderFillIDRef="$borderFillId"><hp:cellAddr colAddr="$colAddr" rowAddr="$rowAddr"/><hp:cellSpan colSpan="$colSpan" rowSpan="1"/><hp:cellSz width="$width" height="3000"/><hp:cellMargin left="510" right="510" top="141" bottom="141"/><hp:subList><hp:p paraPrIDRef="$paraPrId"><hp:run charPrIDRef="$charPrId"><hp:t>$text</hp:t></hp:run></hp:p></hp:subList></hp:tc>"""
 
     private fun defaultSecPr(): String =
         """<hp:secPr textDirection="HORIZONTAL" spaceColumns="1134" tabStop="8000"><hp:pagePr landscape="NARROWLY" width="59528" height="84188" gutterType="LEFT_ONLY"><hp:margin header="4252" footer="4252" gutter="0" left="5668" right="5668" top="5668" bottom="4252"/></hp:pagePr></hp:secPr>"""

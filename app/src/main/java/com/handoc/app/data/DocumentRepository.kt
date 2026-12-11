@@ -155,9 +155,7 @@ class DocumentRepository(
     suspend fun openBuiltInSampleRaw(): OpenedFileMeta = withContext(Dispatchers.IO) {
         val sampleDir = File(context.filesDir, "samples").apply { mkdirs() }
         val sampleFile = File(sampleDir, "HanDoc_샘플안내문.hwpx")
-        if (!sampleFile.exists()) {
-            sampleFile.writeBytes(HwpxBlankCreator.createSampleHwpxBytes())
-        }
+        sampleFile.writeBytes(HwpxBlankCreator.createSampleHwpxBytes())
         val bytes = sampleFile.readBytes()
         val uri = FileProvider.getUriForFile(
             context,
