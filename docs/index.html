@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HanDoc — 안드로이드 HWP · HWPX 뷰어 &amp; 간편 편집기</title>
+  <meta name="description" content="스마트폰에서 HWP, HWPX, PDF를 100% 오프라인으로 원본 그대로 열고, 수정·S펜 서명·암호 저장·인쇄까지 해결하는 안드로이드 네이티브 앱 HanDoc." />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-logo" aria-hidden="true">H</span>
+        <span class="brand-name">HanDoc</span>
+        <span class="brand-tag">v2.0.0</span>
+      </a>
+      <nav class="nav-links" aria-label="주요 메뉴">
+        <a href="#features">핵심 기능</a>
+        <a href="#dex">DeX · S펜</a>
+        <a href="#install">설치 방법</a>
+        <a href="#download" class="nav-cta">APK 다운로드</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill-badge">100% 오프라인 · 광고 없음 · rHWP Rust+WASM 엔진</div>
+          <h1>한글 문서 원본 그대로,<br /><span class="accent">열고 · 고치고 · 서명하고 · 출력</span></h1>
+          <p class="hero-desc">
+            <strong>HanDoc</strong>은 스마트폰에서 <code>.hwp</code>(5.0 / 3.0), <code>.hwpx</code>, <code>.hml</code>은 물론
+            <strong>PDF → 한글 변환</strong>까지 외부 서버 전송 없이 기기 안에서 완벽하게 처리하는 안드로이드 전용 한글 뷰어 &amp; 간편 편집기입니다.
+          </p>
+
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary js-apk-download"
+              href="https://github.com/cybereun/HanDoc/releases/download/v2.0.0/HanDoc-v2.0.0-release.apk"
+              download="HanDoc-v2.0.0-release.apk"
+            >
+              Android APK 다운로드 (v2.0.0)
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/cybereun/HanDoc/releases/tag/v2.0.0" target="_blank" rel="noopener">릴리즈 노트 보기</a>
+          </div>
+
+          <!-- Real-time Stats Bar (Hero) -->
+          <div class="stats-bar" aria-label="실시간 방문 및 다운로드 통계">
+            <div class="stat-item">
+              <span class="stat-label">누적 방문자</span>
+              <strong class="stat-value" data-stat="visits-total">-</strong>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-label">오늘 방문 <small class="kst-label">(KST)</small></span>
+              <strong class="stat-value" data-stat="visits-today">-</strong>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-label">누적 다운로드</span>
+              <strong class="stat-value accent-num" data-stat="downloads-total">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phone Preview Mockup -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-appbar">
+              <span>2026_업무보고서.hwpx</span>
+              <span class="appbar-icons">✎ 🖨 💾</span>
+            </div>
+            <div class="phone-toolbar">
+              <span>100%</span>
+              <span class="chip-active">화면 맞춤</span>
+              <span>찾기/바꾸기</span>
+              <span>↶ ↷</span>
+            </div>
+            <div class="phone-paper">
+              <div class="paper-title">업 무 보 고 서</div>
+              <table class="paper-table">
+                <tr><th>작성일</th><td>2026년 12월 11일</td></tr>
+                <tr><th>작성자</th><td>홍길동 (수정됨)</td></tr>
+                <tr><th>상태</th><td>원본 조판 100% 일치</td></tr>
+              </table>
+              <p class="paper-text">
+                표 병합, 여백, 다단, 수식, 이미지까지 한컴 한글과 동일한 벡터 SVG로 렌더링되며 문장이나 표 칸을 터치해 바로 고칠 수 있습니다.
+              </p>
+              <div class="paper-sign">
+                <span>작성자 확인:</span>
+                <span class="sign-mark">홍길동 ✍</span>
+              </div>
+            </div>
+            <div class="phone-pill">1 / 4쪽 · 이동</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>왜 HanDoc인가요?</h2>
+          <p>모바일 현장에서 공문서·신청서·계약서를 다루기 위해 꼭 필요한 기능만 탄탄하게 담았습니다.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon">📄</div>
+            <h3>한글 원본 동일 조판 (rHWP)</h3>
+            <p>Rust + WebAssembly 기반 <code>@rhwp/core</code> 엔진과 한글 대표 폰트(Pretendard · 나눔명조)를 앱에 내장해 쪽 분할·다단·중첩 표·도형·수식을 원본 그대로 렌더링합니다.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">✏️</div>
+            <h3>터치 간편 수정 &amp; 표 편집</h3>
+            <p>편집 모드에서 원하는 문장이나 표 칸을 터치해 글자, 굵기·기울임·밑줄·취소선·크기·색상·정렬을 수정하고 표 행/열 추가·삭제 및 전체 찾기/바꾸기를 지원합니다.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">✍️</div>
+            <h3>S펜 · 손글씨 서명 &amp; 사진 삽입</h3>
+            <p>손가락이나 갤럭시 S펜으로 서명을 그리면 투명 배경 PNG로 신청서·계약서에 깔끔하게 삽입됩니다. 갤러리 사진 첨부와 4종 새 문서 템플릿도 기본 제공합니다.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🔄</div>
+            <h3>PDF → 편집 가능한 한글 변환</h3>
+            <p>스마트폰에 받은 PDF 파일을 바로 열어 편집 가능한 한글 문서로 자동 변환하고, 내용을 고친 뒤 <code>.hwpx</code> / <code>.hwp</code>로 저장할 수 있습니다.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>100% 오프라인 &amp; 암호 문서</h3>
+            <p>문서가 외부 클라우드 서버로 절대 전송되지 않습니다. 암호 걸린 HWP/HWPX 열기는 물론, 공유 시 열기 암호를 설정해 보안 저장할 수 있습니다.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🖨️</div>
+            <h3>원본 그대로 인쇄 · PDF · PNG</h3>
+            <p>Android 인쇄 프레임워크로 Wi-Fi 무선 프린터 종이 출력과 A4 PDF 저장을 지원하며, 현재 쪽을 고해상도 PNG 이미지로 변환해 카카오톡으로 바로 공유할 수 있습니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- DeX & Productivity Section -->
+    <section id="dex" class="section section-alt">
+      <div class="container dex-grid">
+        <div>
+          <span class="section-eyebrow">v2.0.0 NEW</span>
+          <h2>자동 임시 저장 · 삼성 DeX 대화면 · 키보드 단축키</h2>
+          <p class="dex-desc">
+            편집 중 전화가 오거나 앱이 종료되어도 2.5초마다 자동 임시 저장되어 다음 실행 시 안전하게 복구할 수 있습니다.
+            태블릿이나 삼성 DeX 연결 시 좌측 쪽 탐색 사이드바와 PC급 키보드 단축키가 자동으로 활성화됩니다.
+          </p>
+          <ul class="shortcut-list">
+            <li><kbd>Ctrl</kbd> + <kbd>S</kbd> 빠른 저장 / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> 다른 이름 저장</li>
+            <li><kbd>Ctrl</kbd> + <kbd>F</kbd> 본문 검색 / <kbd>Ctrl</kbd>+<kbd>H</kbd> 찾기 및 바꾸기</li>
+            <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> 실행 취소 / <kbd>Ctrl</kbd>+<kbd>Y</kbd> 다시 실행</li>
+            <li><kbd>Ctrl</kbd> + <kbd>E</kbd> 편집 모드 / <kbd>Ctrl</kbd>+<kbd>P</kbd> 인쇄 / <kbd>Ctrl</kbd>+<kbd>0</kbd> 화면 맞춤</li>
+          </ul>
+        </div>
+        <div class="spec-box">
+          <h3>지원 환경 및 사양</h3>
+          <dl class="spec-list">
+            <div><dt>지원 OS</dt><dd>Android 8.0 (API 26) 이상 · Android 15 대응</dd></div>
+            <div><dt>지원 포맷</dt><dd>HWP 5.0, HWP 3.0, HWPX, HML, PDF 변환</dd></div>
+            <div><dt>조판 엔진</dt><dd>rHWP Core 0.9.2 (Rust + WebAssembly, MIT)</dd></div>
+            <div><dt>내장 폰트</dt><dd>Pretendard &amp; 나눔명조 (100% 오프라인)</dd></div>
+            <div><dt>최적화</dt><dd>R8 코드 축소 · 리소스 최적화 Release APK</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download" class="section">
+      <div class="container">
+        <div class="download-card">
+          <div class="download-info">
+            <span class="section-eyebrow">LATEST RELEASE</span>
+            <h2>HanDoc v2.0.0 Android APK</h2>
+            <p>무료 · 무광고 · 100% 오프라인 동작 · R8 최적화 서명 빌드</p>
+            <div class="download-actions">
+              <a
+                class="btn btn-primary btn-lg js-apk-download"
+                href="https://github.com/cybereun/HanDoc/releases/download/v2.0.0/HanDoc-v2.0.0-release.apk"
+                download="HanDoc-v2.0.0-release.apk"
+              >
+                HanDoc v2.0.0 APK 다운로드 (14.1 MB)
+              </a>
+            </div>
+            <p class="download-meta">Android 8.0+ · GitHub Releases v2.0.0 공식 배포 · <a href="https://github.com/cybereun/HanDoc/releases/tag/v2.0.0" target="_blank" rel="noopener" style="color:#93c5fd;">릴리즈 페이지</a></p>
+          </div>
+
+          <!-- Real-time Stats Box (Download Section) -->
+          <div class="download-stats" aria-label="실시간 다운로드 및 방문 현황">
+            <div class="dl-stat">
+              <span>누적 다운로드</span>
+              <strong data-stat="downloads-total">-</strong>
+            </div>
+            <div class="dl-stat">
+              <span>누적 방문자</span>
+              <strong data-stat="visits-total">-</strong>
+            </div>
+            <div class="dl-stat">
+              <span>오늘 방문 (KST <span id="kst-date-badge"></span>)</span>
+              <strong data-stat="visits-today">-</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install Guide -->
+    <section id="install" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>스마트폰 설치 방법 (30초 완료)</h2>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>APK 다운로드</h3>
+            <p>위 다운로드 버튼을 눌러 <code>HanDoc-v2.0.0-release.apk</code> 파일을 스마트폰에 내려받습니다.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>설치 허용</h3>
+            <p>내 파일 앱에서 APK를 터치하고, 최초 1회 '이 출처의 앱 설치 허용'을 켭니다.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h3>바로 열기</h3>
+            <p>카카오톡·이메일·내 파일에서 HWP / HWPX 파일을 터치해 HanDoc으로 바로 열어 보세요!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>HanDoc</strong> — 오프라인 안드로이드 HWP · HWPX 뷰어 &amp; 간편 편집기</p>
+      <p class="footer-sub">Powered by rHWP Core (MIT) · Pretendard (OFL) · Nanum Myeongjo (OFL)</p>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>HanDoc rHWP Engine</title>
+  <style>
+    /* Offline Korean Gothic (Pretendard) & Serif (Nanum Myeongjo) fallback mappings */
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('./fonts/Pretendard-Regular.subset.woff2') format('woff2');
+      font-weight: 400; font-style: normal; font-display: block;
+    }
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('./fonts/Pretendard-Bold.subset.woff2') format('woff2');
+      font-weight: 700; font-style: normal; font-display: block;
+    }
+    @font-face {
+      font-family: 'Noto Sans KR';
+      src: url('./fonts/Pretendard-Regular.subset.woff2') format('woff2');
+      font-weight: 400; font-style: normal; font-display: block;
+    }
+    @font-face {
+      font-family: 'Noto Sans KR';
+      src: url('./fonts/Pretendard-Bold.subset.woff2') format('woff2');
+      font-weight: 700; font-style: normal; font-display: block;
+    }
+    @font-face {
+      font-family: '나눔고딕';
+      src: url('./fonts/Pretendard-Regular.subset.woff2') format('woff2');
+      font-weight: 400; font-style: normal; font-display: block;
+    }
+    @font-face {
+      font-family: '나눔고딕';
+      src: url('./fonts/Pretendard-Bold.subset.woff2') format('woff2');
+      font-weight: 700; font-style: normal; font-display: block;
+    }
+    @font-face {
+      font-family: 'Noto Serif KR';
+      src: url('./fonts/nanum-myeongjo-korean-400-normal.woff2') format('woff2'),
+           url('./fonts/nanum-myeongjo-latin-400-normal.woff2') format('woff2');
+      font-weight: 400; font-style: normal; font-display: block;
+    }
+    @font-face {
+      font-family: 'Noto Serif KR';
+      src: url('./fonts/nanum-myeongjo-korean-700-normal.woff2') format('woff2'),
+           url('./fonts/nanum-myeongjo-latin-700-normal.woff2') format('woff2');
+      font-weight: 700; font-style: normal; font-display: block;
+    }
+    @font-face {
+      font-family: '나눔명조';
+      src: url('./fonts/nanum-myeongjo-korean-400-normal.woff2') format('woff2'),
+           url('./fonts/nanum-myeongjo-latin-400-normal.woff2') format('woff2');
+      font-weight: 400; font-style: normal; font-display: block;
+    }
+    @font-face {
+      font-family: '나눔명조';
+      src: url('./fonts/nanum-myeongjo-korean-700-normal.woff2') format('woff2'),
+           url('./fonts/nanum-myeongjo-latin-700-normal.woff2') format('woff2');
+      font-weight: 700; font-style: normal; font-display: block;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E2E8F0;
+      color: #0F172A;
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      overflow-x: auto;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.dark-mode {
+      background: #0F172A;
+      color: #F1F5F9;
+    }
+    #status-banner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 70vh;
+      padding: 24px;
+      text-align: center;
+      gap: 10px;
+      color: #475569;
+      font-size: 14px;
+    }
+    body.dark-mode #status-banner { color: #CBD5E1; }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid #CBD5E1;
+      border-top-color: #1E4E8C;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #pages-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 8px 96px;
+      gap: 14px;
+      width: 100%;
+    }
+    .page-wrapper {
+      position: relative;
+      background: #FFFFFF;
+      box-shadow: 0 3px 14px rgba(15, 23, 42, 0.16);
+      border-radius: 3px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    body.dark-mode .page-wrapper {
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    }
+    body.invert-pages .page-svg-host {
+      filter: invert(0.92) hue-rotate(180deg);
+    }
+    .page-svg-host {
+      width: 100%;
+      height: 100%;
+      display: block;
+      line-height: 0;
+    }
+    .page-svg-host svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .page-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .page-badge {
+      position: absolute;
+      right: 8px;
+      bottom: 6px;
+      background: rgba(15, 23, 42, 0.55);
+      color: #FFFFFF;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      pointer-events: none;
+      user-select: none;
+    }
+    body.edit-mode .page-wrapper {
+      outline: 2px solid rgba(30, 78, 140, 0.45);
+      cursor: text;
+    }
+    .page-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94A3B8;
+      font-size: 13px;
+      background: #FFFFFF;
+    }
+
+    @media print {
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #status-banner, .page-badge, .page-overlay {
+        display: none !important;
+      }
+      #pages-container {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+      }
+      .page-wrapper {
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        outline: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .page-wrapper:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .page-svg-host {
+        filter: none !important;
+      }
+    }
+  </style>
+  <style id="print-page-style">
+    @page { size: A4 portrait; margin: 0; }
+  </style>
+</head>
+<body>
+  <div id="status-banner">
+    <div class="spinner"></div>
+    <div id="status-text">rHWP 한글 조판 엔진과 한글 폰트를 불러오는 중...</div>
+  </div>
+  <div id="pages-container" style="display:none;"></div>
+
+  <script type="module">
+    import init, { HwpDocument } from './rhwp.js';
+
+    let measureCtx = null;
+    let lastMeasureFont = '';
+    globalThis.measureTextWidth = (font, text) => {
+      if (!measureCtx) {
+        const c = document.createElement('canvas');
+        measureCtx = c.getContext('2d');
+      }
+      if (font !== lastMeasureFont) {
+        measureCtx.font = font;
+        lastMeasureFont = font;
+      }
+      return measureCtx.measureText(text).width;
+    };
+
+    const statusBanner = document.getElementById('status-banner');
+    const statusText = document.getElementById('status-text');
+    const pagesContainer = document.getElementById('pages-container');
+    const printStyleEl = document.getElementById('print-page-style');
+
+    let wasmReady = false;
+    let wasmInitPromise = null;
+    let currentDoc = null;
+    let pageMetaList = [];
+    let renderedPages = new Set();
+    let zoomPercent = 100;
+    let hostViewportWidthCss = 0;
+    let editMode = false;
+    let darkMode = false;
+    let invertPages = false;
+    let currentVisiblePage = 0;
+
+    let searchMatches = [];
+    let searchRectsByPage = new Map();
+    let activeHitIndex = 0;
+    let activeEditHighlight = null;
+
+    let undoStack = [];
+    let redoStack = [];
+    let modifiedCount = 0;
+    let renderObserver = null;
+    let pageTrackObserver = null;
+
+    // Double-tap & long-press tracking
+    let lastTapTime = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+    let longPressTimer = null;
+    let longPressTriggered = false;
+
+    function notify(fnName, ...args) {
+      try {
+        if (window.HanDocBridge && typeof window.HanDocBridge[fnName] === 'function') {
+          window.HanDocBridge[fnName](...args);
+        }
+      } catch (e) {
+        console.error('Bridge error', fnName, e);
+      }
+    }
+
+    function setStatus(msg, showSpinner = true) {
+      statusBanner.style.display = 'flex';
+      statusBanner.querySelector('.spinner').style.display = showSpinner ? 'block' : 'none';
+      statusText.textContent = msg;
+    }
+
+    function hideStatus() {
+      statusBanner.style.display = 'none';
+      pagesContainer.style.display = 'flex';
+    }
+
+    async function preloadFonts() {
+      try {
+        if (document.fonts) {
+          await Promise.allSettled([
+            document.fonts.load('400 16px "Pretendard"'),
+            document.fonts.load('700 16px "Pretendard"'),
+            document.fonts.load('400 16px "Noto Serif KR"'),
+            document.fonts.load('700 16px "Noto Serif KR"')
+          ]);
+          await document.fonts.ready;
+        }
+      } catch (_) {}
+    }
+
+    async function ensureWasm() {
+      if (wasmReady) return;
+      if (!wasmInitPromise) {
+        wasmInitPromise = (async () => {
+          await preloadFonts();
+          const resp = await fetch('./rhwp_bg.wasm');
+          const buf = await resp.arrayBuffer();
+          await init({ module_or_path: buf });
+          wasmReady = true;
+        })();
+      }
+      await wasmInitPromise;
+    }
+
+    function computePageDisplayWidthPx() {
+      const fallbackVw = Math.min(window.innerWidth || 360, document.documentElement.clientWidth || 360);
+      const baseVw = hostViewportWidthCss > 100 ? hostViewportWidthCss : fallbackVw;
+      const fitWidth = Math.max(280, baseVw - 16);
+      return Math.round(fitWidth * (zoomPercent / 100));
+    }
+
+    function applyPageDimensions() {
+      const wrappers = pagesContainer.querySelectorAll('.page-wrapper');
+      wrappers.forEach((el, idx) => {
+        const meta = pageMetaList[idx] || { width: 793.7, height: 1122.5 };
+        const displayW = computePageDisplayWidthPx();
+        const displayH = Math.round(displayW * (meta.height / meta.width));
+        el.style.width = `${displayW}px`;
+        el.style.height = `${displayH}px`;
+      });
+    }
+
+    function renderSinglePage(pageIdx) {
+      if (!currentDoc || renderedPages.has(pageIdx)) return;
+      const wrapper = pagesContainer.querySelector(`.page-wrapper[data-page="${pageIdx}"]`);
+      if (!wrapper) return;
+      const host = wrapper.querySelector('.page-svg-host');
+      try {
+        const svgStr = currentDoc.renderPageSvg(pageIdx);
+        host.innerHTML = svgStr;
+        const svgEl = host.querySelector('svg');
+        if (svgEl) {
+          svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+          svgEl.style.width = '100%';
+          svgEl.style.height = '100%';
+        }
+        renderedPages.add(pageIdx);
+        drawPageOverlay(pageIdx);
+      } catch (e) {
+        host.innerHTML = `<div class="page-placeholder">페이지 ${pageIdx + 1} 렌더링 오류</div>`;
+        console.error('renderPageSvg error', pageIdx, e);
+      }
+    }
+
+    function rebuildAllPages(forceRenderAll = false) {
+      if (!currentDoc) return;
+      if (renderObserver) { renderObserver.disconnect(); renderObserver = null; }
+      if (pageTrackObserver) { pageTrackObserver.disconnect(); pageTrackObserver = null; }
+
+      const total = currentDoc.pageCount();
+      pageMetaList = [];
+      renderedPages.clear();
+      pagesContainer.innerHTML = '';
+
+      for (let i = 0; i < total; i++) {
+        let width = 793.7;
+        let height = 1122.5;
+        try {
+          const info = JSON.parse(currentDoc.getPageInfo(i));
+          if (info && info.width > 0 && info.height > 0) {
+            width = info.width;
+            height = info.height;
+          }
+        } catch (_) {}
+        pageMetaList.push({ width, height });
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'page-wrapper';
+        wrapper.dataset.page = String(i);
+
+        const host = document.createElement('div');
+        host.className = 'page-svg-host';
+        host.innerHTML = `<div class="page-placeholder">${i + 1}쪽 불러오는 중...</div>`;
+
+        const overlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        overlay.setAttribute('class', 'page-overlay');
+        overlay.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        overlay.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+        const badge = document.createElement('div');
+        badge.className = 'page-badge';
+        badge.textContent = `${i + 1} / ${total}`;
+
+        wrapper.appendChild(host);
+        wrapper.appendChild(overlay);
+        wrapper.appendChild(badge);
+
+        // Tap (Edit mode hitTest OR Reading mode double-tap zoom)
+        wrapper.addEventListener('click', (ev) => onPageClick(i, ev));
+
+        // Long-press in reading mode -> quick copy / quick edit
+        wrapper.addEventListener('touchstart', (ev) => {
+          if (editMode || ev.touches.length !== 1) return;
+          const touch = ev.touches[0];
+          const startX = touch.clientX;
+          const startY = touch.clientY;
+          longPressTriggered = false;
+          clearTimeout(longPressTimer);
+          longPressTimer = setTimeout(() => {
+            longPressTriggered = true;
+            const target = resolveHitTarget(i, startX, startY);
+            if (target && target.text && target.text.trim().length > 0) {
+              notify('onQuickTextAction', JSON.stringify(target));
+            }
+          }, 550);
+        }, { passive: true });
+        wrapper.addEventListener('touchmove', () => clearTimeout(longPressTimer), { passive: true });
+        wrapper.addEventListener('touchend', () => clearTimeout(longPressTimer), { passive: true });
+        wrapper.addEventListener('touchcancel', () => clearTimeout(longPressTimer), { passive: true });
+
+        pagesContainer.appendChild(wrapper);
+      }
+
+      applyPageDimensions();
+
+      if (forceRenderAll || total <= 6) {
+        for (let i = 0; i < total; i++) renderSinglePage(i);
+      } else {
+        for (let i = 0; i < Math.min(3, total); i++) renderSinglePage(i);
+        renderObserver = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              renderSinglePage(Number(entry.target.dataset.page));
+            }
+          }
+        }, { rootMargin: '600px 0px' });
+        pagesContainer.querySelectorAll('.page-wrapper').forEach((w) => renderObserver.observe(w));
+      }
+
+      // Track current visible page for floating page pill
+      pageTrackObserver = new IntersectionObserver((entries) => {
+        let bestIdx = currentVisiblePage;
+        let bestRatio = 0;
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
+            bestRatio = entry.intersectionRatio;
+            bestIdx = Number(entry.target.dataset.page);
+          }
+        }
+        if (bestRatio > 0 && bestIdx !== currentVisiblePage) {
+          currentVisiblePage = bestIdx;
+          notify('onCurrentPageChanged', currentVisiblePage + 1, total);
+        }
+      }, { threshold: [0.2, 0.5, 0.8] });
+      pagesContainer.querySelectorAll('.page-wrapper').forEach((w) => pageTrackObserver.observe(w));
+
+      currentVisiblePage = Math.min(currentVisiblePage, Math.max(0, total - 1));
+      notify('onCurrentPageChanged', currentVisiblePage + 1, total);
+    }
+
+    function drawPageOverlay(pageIdx) {
+      const wrapper = pagesContainer.querySelector(`.page-wrapper[data-page="${pageIdx}"]`);
+      if (!wrapper) return;
+      const overlay = wrapper.querySelector('.page-overlay');
+      if (!overlay) return;
+      overlay.innerHTML = '';
+
+      const hits = searchRectsByPage.get(pageIdx) || [];
+      for (const h of hits) {
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', String(h.x));
+        rect.setAttribute('y', String(h.y));
+        rect.setAttribute('width', String(Math.max(h.width, 6)));
+        rect.setAttribute('height', String(Math.max(h.height, 12)));
+        rect.setAttribute('rx', '2');
+        const isActive = h.hitIndex === activeHitIndex;
+        rect.setAttribute('fill', isActive ? 'rgba(249, 115, 22, 0.42)' : 'rgba(250, 204, 21, 0.42)');
+        if (isActive) {
+          rect.setAttribute('stroke', '#EA580C');
+          rect.setAttribute('stroke-width', '1.5');
+        }
+        overlay.appendChild(rect);
+      }
+
+      if (activeEditHighlight && activeEditHighlight.pageIndex === pageIdx) {
+        for (const r of activeEditHighlight.rects) {
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', String(r.x - 2));
+          rect.setAttribute('y', String(r.y - 2));
+          rect.setAttribute('width', String(Math.max(r.width + 4, 24)));
+          rect.setAttribute('height', String(Math.max(r.height + 4, 16)));
+          rect.setAttribute('rx', '3');
+          rect.setAttribute('fill', 'rgba(37, 99, 235, 0.16)');
+          rect.setAttribute('stroke', '#2563EB');
+          rect.setAttribute('stroke-width', '1.5');
+          overlay.appendChild(rect);
+        }
+      }
+    }
+
+    function drawAllOverlays() {
+      for (let i = 0; i < pageMetaList.length; i++) drawPageOverlay(i);
+    }
+
+    function resolveHitTarget(pageIdx, clientX, clientY) {
+      if (!currentDoc) return null;
+      const wrapper = pagesContainer.querySelector(`.page-wrapper[data-page="${pageIdx}"]`);
+      const svg = wrapper ? wrapper.querySelector('.page-svg-host svg') : null;
+      if (!svg) return null;
+
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+      const meta = pageMetaList[pageIdx] || { width: 793.7, height: 1122.5 };
+      const vb = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width > 0
+        ? svg.viewBox.baseVal
+        : { width: meta.width, height: meta.height };
+
+      const svgX = (clientX - rect.left) * (vb.width / rect.width);
+      const svgY = (clientY - rect.top) * (vb.height / rect.height);
+
+      try {
+        const hit = JSON.parse(currentDoc.hitTest(pageIdx, svgX, svgY));
+        if (!hit || hit.sectionIndex === undefined) return null;
+
+        const secIdx = hit.sectionIndex;
+        const isCell = Array.isArray(hit.cellPath) && hit.cellPath.length > 0 && hit.parentParaIndex !== undefined;
+
+        let text = '';
+        let charProps = {};
+        let paraProps = {};
+        let targetId = '';
+        let locationLabel = '';
+        let selRects = [];
+        let cellRowIdx = 0;
+        let cellColIdx = 0;
+
+        if (isCell) {
+          const pathJson = JSON.stringify(hit.cellPath);
+          const pLen = currentDoc.getCellParagraphLengthByPath(secIdx, hit.parentParaIndex, pathJson);
+          text = pLen > 0 ? currentDoc.getTextInCellByPath(secIdx, hit.parentParaIndex, pathJson, 0, pLen) : '';
+          try { charProps = JSON.parse(currentDoc.getCellCharPropertiesAtByPath(secIdx, hit.parentParaIndex, pathJson, 0)); } catch (_) {}
+          try { paraProps = JSON.parse(currentDoc.getCellParaPropertiesAtByPath(secIdx, hit.parentParaIndex, pathJson)); } catch (_) {}
+          try {
+            const cellInfo = JSON.parse(currentDoc.getCellInfoByPath(secIdx, hit.parentParaIndex, pathJson));
+            if (cellInfo) {
+              cellRowIdx = cellInfo.row ?? cellInfo.rowIndex ?? 0;
+              cellColIdx = cellInfo.col ?? cellInfo.colIndex ?? 0;
+            }
+          } catch (_) {}
+          try {
+            if (pLen > 0) {
+              selRects = JSON.parse(currentDoc.getSelectionRectsInCellByPath(secIdx, hit.parentParaIndex, pathJson, hit.cellParaIndex || 0, 0, hit.cellParaIndex || 0, pLen));
+            }
+          } catch (_) {}
+          targetId = `cell:${secIdx}:${hit.parentParaIndex}:${pathJson}`;
+          locationLabel = `표 셀 (${cellRowIdx + 1}행 ${cellColIdx + 1}열 · ${(hit.cellParaIndex || 0) + 1}문단)`;
+        } else {
+          const paraIdx = hit.paragraphIndex;
+          const pLen = currentDoc.getParagraphLength(secIdx, paraIdx);
+          text = pLen > 0 ? currentDoc.getTextRange(secIdx, paraIdx, 0, pLen) : '';
+          try { charProps = JSON.parse(currentDoc.getCharPropertiesAt(secIdx, paraIdx, 0)); } catch (_) {}
+          try { paraProps = JSON.parse(currentDoc.getParaPropertiesAt(secIdx, paraIdx)); } catch (_) {}
+          try {
+            if (pLen > 0) {
+              selRects = JSON.parse(currentDoc.getSelectionRects(secIdx, paraIdx, 0, paraIdx, pLen));
+            }
+          } catch (_) {}
+          targetId = `body:${secIdx}:${paraIdx}`;
+          locationLabel = `본문 문단 #${paraIdx + 1} (${pageIdx + 1}쪽)`;
+        }
+
+        if (Array.isArray(selRects) && selRects.length > 0) {
+          activeEditHighlight = { pageIndex: pageIdx, rects: selRects.filter(r => r.pageIndex === pageIdx) };
+        } else if (hit.cursorRect) {
+          activeEditHighlight = {
+            pageIndex: pageIdx,
+            rects: [{ x: hit.cursorRect.x, y: hit.cursorRect.y, width: 120, height: Math.max(hit.cursorRect.height || 16, 16) }]
+          };
+        }
+        drawAllOverlays();
+
+        return {
+          targetId,
+          isCell,
+          sectionIndex: secIdx,
+          paragraphIndex: isCell ? (hit.cellParaIndex || 0) : hit.paragraphIndex,
+          parentParaIndex: isCell ? hit.parentParaIndex : -1,
+          cellPathJson: isCell ? JSON.stringify(hit.cellPath) : '',
+          cellRowIndex: cellRowIdx,
+          cellColIndex: cellColIdx,
+          charOffset: hit.charOffset || 0,
+          locationLabel,
+          text: text || '',
+          bold: Boolean(charProps.bold),
+          italic: Boolean(charProps.italic),
+          underline: Boolean(charProps.underline),
+          strikethrough: Boolean(charProps.strikethrough),
+          fontSizePt: charProps.fontSize ? Math.round((charProps.fontSize / 100) * 10) / 10 : 10.5,
+          textColorHex: (charProps.textColor || '#000000').toUpperCase(),
+          alignment: (paraProps.alignment || 'left').toLowerCase(),
+          lineSpacing: paraProps.lineSpacing || 160,
+          lineSpacingType: paraProps.lineSpacingType || 'Percent'
+        };
+      } catch (e) {
+        console.error('resolveHitTarget failed', e);
+        return null;
+      }
+    }
+
+    function onPageClick(pageIdx, ev) {
+      if (longPressTriggered) {
+        longPressTriggered = false;
+        return;
+      }
+      if (!editMode) {
+        // Reading mode: double-tap toggles 100% <-> 160% zoom
+        const now = Date.now();
+        const dx = Math.abs(ev.clientX - lastTapX);
+        const dy = Math.abs(ev.clientY - lastTapY);
+        if (now - lastTapTime < 300 && dx < 40 && dy < 40) {
+          lastTapTime = 0;
+          notify('onDoubleTapZoomToggle');
+        } else {
+          lastTapTime = now;
+          lastTapX = ev.clientX;
+          lastTapY = ev.clientY;
+        }
+        return;
+      }
+      const target = resolveHitTarget(pageIdx, ev.clientX, ev.clientY);
+      if (target) {
+        notify('onEditTargetSelected', JSON.stringify(target));
+      }
+    }
+
+    function clearSnapshots() {
+      if (currentDoc) {
+        for (const id of undoStack) { try { currentDoc.discardSnapshot(id); } catch (_) {} }
+        for (const id of redoStack) { try { currentDoc.discardSnapshot(id); } catch (_) {} }
+      }
+      undoStack = [];
+      redoStack = [];
+      modifiedCount = 0;
+    }
+
+    function pushUndoSnapshot() {
+      if (!currentDoc) return;
+      try {
+        const snapId = currentDoc.saveSnapshot();
+        undoStack.push(snapId);
+        while (undoStack.length > 30) {
+          const old = undoStack.shift();
+          try { currentDoc.discardSnapshot(old); } catch (_) {}
+        }
+        for (const id of redoStack) { try { currentDoc.discardSnapshot(id); } catch (_) {} }
+        redoStack = [];
+      } catch (_) {}
+    }
+
+    function notifyDocumentState() {
+      if (!currentDoc) return;
+      let docInfo = {};
+      try { docInfo = JSON.parse(currentDoc.getDocumentInfo()); } catch (_) {}
+      notify('onDocumentStateChanged', JSON.stringify({
+        pageCount: currentDoc.pageCount(),
+        sectionCount: docInfo.sectionCount || 1,
+        version: docInfo.version || '',
+        encrypted: Boolean(docInfo.encrypted),
+        hwp3Variant: Boolean(docInfo.hwp3Variant),
+        canUndo: undoStack.length > 0,
+        canRedo: redoStack.length > 0,
+        modifiedCount,
+        hasUnsavedChanges: modifiedCount > 0
+      }));
+    }
+
+    function uint8ToBase64(bytes) {
+      const CHUNK = 0x8000;
+      const parts = [];
+      for (let i = 0; i < bytes.length; i += CHUNK) {
+        const slice = bytes.subarray(i, Math.min(i + CHUNK, bytes.length));
+        parts.push(String.fromCharCode.apply(null, slice));
+      }
+      return btoa(parts.join(''));
+    }
+
+    function base64ToUint8(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function rerenderKeepingScroll() {
+      const scrollY = window.scrollY;
+      rebuildAllPages(false);
+      window.scrollTo(0, scrollY);
+      notifyDocumentState();
+    }
+
+    // ============ Public APIs invoked from Android Kotlin ============
+
+    window.handocLoadDocument = async (docUrl, password = '', isPdf = false) => {
+      try {
+        setStatus(isPdf ? 'PDF 문서를 편집 가능한 한글 문서로 변환하는 중...' : 'rHWP 한글 엔진 초기화 중...');
+        await ensureWasm();
+
+        setStatus(isPdf ? 'PDF 레이아웃 분석 및 한글 변환 중...' : '원본 한글 문서를 조판하는 중...');
+        const resp = await fetch(docUrl, { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`문서 데이터를 불러올 수 없습니다 (HTTP ${resp.status})`);
+        const bytes = new Uint8Array(await resp.arrayBuffer());
+
+        clearSnapshots();
+        if (currentDoc) {
+          try { currentDoc.free(); } catch (_) {}
+          currentDoc = null;
+        }
+        activeEditHighlight = null;
+        searchMatches = [];
+        searchRectsByPage.clear();
+        currentVisiblePage = 0;
+
+        if (isPdf) {
+          const opts = { layout: 'editable', resourceProfile: 'standard' };
+          if (password && password.length > 0) opts.password = password;
+          currentDoc = HwpDocument.importPdf(bytes, opts);
+        } else if (password && password.length > 0) {
+          currentDoc = HwpDocument.openWithPassword(bytes, password);
+        } else {
+          currentDoc = new HwpDocument(bytes);
+        }
+
+        rebuildAllPages(false);
+        hideStatus();
+        notifyDocumentState();
+        notify('onDocumentLoaded', JSON.stringify({
+          pageCount: currentDoc.pageCount(),
+          docInfo: currentDoc.getDocumentInfo()
+        }));
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        console.error('handocLoadDocument failed:', msg);
+        if (/password|암호|encrypt|PDF_PASSWORD/i.test(msg)) {
+          setStatus('암호가 설정된 문서입니다.', false);
+          notify('onPasswordRequired', msg);
+        } else {
+          setStatus(`문서를 열지 못했습니다: ${msg}`, false);
+          notify('onLoadError', msg);
+        }
+      }
+    };
+
+    window.handocSetZoom = (percent, viewportCssWidth = 0) => {
+      if (viewportCssWidth > 100) hostViewportWidthCss = viewportCssWidth;
+      zoomPercent = Math.max(60, Math.min(300, Number(percent) || 100));
+      applyPageDimensions();
+    };
+
+    window.handocFitToScreen = (viewportCssWidth = 0) => {
+      if (viewportCssWidth > 100) hostViewportWidthCss = viewportCssWidth;
+      zoomPercent = 100;
+      applyPageDimensions();
+      const meta = document.querySelector('meta[name="viewport"]');
+      if (meta) {
+        meta.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes');
+      }
+      window.scrollTo({ left: 0, top: window.scrollY, behavior: 'auto' });
+    };
+
+    window.handocGoToPage = (pageIndex0Based) => {
+      if (!currentDoc) return;
+      const total = currentDoc.pageCount();
+      const safe = Math.max(0, Math.min(total - 1, Number(pageIndex0Based) || 0));
+      renderSinglePage(safe);
+      const wrapper = pagesContainer.querySelector(`.page-wrapper[data-page="${safe}"]`);
+      if (wrapper) {
+        wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        currentVisiblePage = safe;
+        notify('onCurrentPageChanged', safe + 1, total);
+      }
+    };
+
+    window.handocSetDarkMode = (enabled) => {
+      darkMode = Boolean(enabled);
+      document.body.classList.toggle('dark-mode', darkMode);
+    };
+
+    window.handocSetInvertPages = (enabled) => {
+      invertPages = Boolean(enabled);
+      document.body.classList.toggle('invert-pages', invertPages);
+    };
+
+    window.handocSetEditMode = (enabled) => {
+      editMode = Boolean(enabled);
+      document.body.classList.toggle('edit-mode', editMode);
+      if (!editMode) {
+        activeEditHighlight = null;
+        drawAllOverlays();
+      }
+    };
+
+    window.handocClearEditHighlight = () => {
+      activeEditHighlight = null;
+      drawAllOverlays();
+    };
+
+    window.handocApplyEdit = (payloadJson) => {
+      if (!currentDoc) return;
+      try {
+        const req = JSON.parse(payloadJson);
+        pushUndoSnapshot();
+
+        const secIdx = req.sectionIndex;
+        const newText = req.newText ?? '';
+        let newLen = newText.length;
+
+        if (req.isCell) {
+          const oldLen = currentDoc.getCellParagraphLengthByPath(secIdx, req.parentParaIndex, req.cellPathJson);
+          if (req.textChanged) {
+            currentDoc.replaceTextAtCellCaretByPath(secIdx, req.parentParaIndex, req.cellPathJson, 0, oldLen, newText);
+            newLen = currentDoc.getCellParagraphLengthByPath(secIdx, req.parentParaIndex, req.cellPathJson);
+          } else {
+            newLen = oldLen;
+          }
+
+          if (req.charPatch && Object.keys(req.charPatch).length > 0 && newLen > 0) {
+            currentDoc.applyCharFormatInCellByPath(
+              secIdx, req.parentParaIndex, req.cellPathJson, 0, newLen, JSON.stringify(req.charPatch)
+            );
+          }
+          if (req.paraPatch && Object.keys(req.paraPatch).length > 0) {
+            currentDoc.applyParaFormatInCellByPath(
+              secIdx, req.parentParaIndex, req.cellPathJson, JSON.stringify(req.paraPatch)
+            );
+          }
+        } else {
+          const paraIdx = req.paragraphIndex;
+          const oldLen = currentDoc.getParagraphLength(secIdx, paraIdx);
+          if (req.textChanged) {
+            currentDoc.replaceText(secIdx, paraIdx, 0, oldLen, newText);
+            newLen = currentDoc.getParagraphLength(secIdx, paraIdx);
+          } else {
+            newLen = oldLen;
+          }
+
+          if (req.charPatch && Object.keys(req.charPatch).length > 0 && newLen > 0) {
+            currentDoc.applyCharFormat(secIdx, paraIdx, 0, newLen, JSON.stringify(req.charPatch));
+          }
+          if (req.paraPatch && Object.keys(req.paraPatch).length > 0) {
+            currentDoc.applyParaFormat(secIdx, paraIdx, JSON.stringify(req.paraPatch));
+          }
+        }
+
+        modifiedCount += 1;
+        activeEditHighlight = null;
+        rerenderKeepingScroll();
+      } catch (e) {
+        console.error('handocApplyEdit error', e);
+        notify('onRuntimeMessage', `수정 적용 오류: ${e.message || e}`);
+      }
+    };
+
+    window.handocInsertParagraphBelow = (secIdx, paraIdx) => {
+      if (!currentDoc) return;
+      try {
+        pushUndoSnapshot();
+        currentDoc.insertParagraph(secIdx, paraIdx + 1);
+        modifiedCount += 1;
+        activeEditHighlight = null;
+        rerenderKeepingScroll();
+        notify('onRuntimeMessage', '아래에 새 문단을 추가했습니다.');
+      } catch (e) {
+        notify('onRuntimeMessage', `문단 추가 오류: ${e.message || e}`);
+      }
+    };
+
+    window.handocTableAction = (payloadJson) => {
+      if (!currentDoc) return;
+      try {
+        const req = JSON.parse(payloadJson);
+        pushUndoSnapshot();
+        const secIdx = req.sectionIndex;
+
+        switch (req.action) {
+          case 'createTable': {
+            const pLen = currentDoc.getParagraphLength(secIdx, req.paragraphIndex);
+            currentDoc.createTable(secIdx, req.paragraphIndex, pLen, req.rows || 3, req.cols || 3);
+            notify('onRuntimeMessage', `${req.rows || 3}×${req.cols || 3} 새 표를 삽입했습니다.`);
+            break;
+          }
+          case 'addRowBelow':
+            currentDoc.insertTableRowByPath(secIdx, req.parentParaIndex, req.cellPathJson, req.cellRowIndex || 0, true);
+            notify('onRuntimeMessage', '표 아래에 행을 추가했습니다.');
+            break;
+          case 'deleteRow':
+            currentDoc.deleteTableRowByPath(secIdx, req.parentParaIndex, req.cellPathJson, req.cellRowIndex || 0);
+            notify('onRuntimeMessage', '현재 표 행을 삭제했습니다.');
+            break;
+          case 'addColRight':
+            currentDoc.insertTableColumnByPath(secIdx, req.parentParaIndex, req.cellPathJson, req.cellColIndex || 0, true);
+            notify('onRuntimeMessage', '표 오른쪽에 열을 추가했습니다.');
+            break;
+          case 'deleteCol':
+            currentDoc.deleteTableColumnByPath(secIdx, req.parentParaIndex, req.cellPathJson, req.cellColIndex || 0);
+            notify('onRuntimeMessage', '현재 표 열을 삭제했습니다.');
+            break;
+        }
+        modifiedCount += 1;
+        activeEditHighlight = null;
+        rerenderKeepingScroll();
+      } catch (e) {
+        notify('onRuntimeMessage', `표 편집 오류: ${e.message || e}`);
+      }
+    };
+
+    window.handocInsertImage = (payloadJson, base64Img) => {
+      if (!currentDoc) return;
+      try {
+        const req = JSON.parse(payloadJson);
+        const bytes = base64ToUint8(base64Img);
+        pushUndoSnapshot();
+
+        // Width/height in HWPUNIT (1 mm = 283.465 HWPUNIT)
+        const wHu = Math.round((req.widthMm || 50) * 283.465);
+        const hHu = Math.round((req.heightMm || 25) * 283.465);
+        const natW = req.naturalWidthPx || 600;
+        const natH = req.naturalHeightPx || 300;
+        const ext = req.extension || 'png';
+
+        if (req.isCell) {
+          const cellLen = currentDoc.getCellParagraphLengthByPath(req.sectionIndex, req.parentParaIndex, req.cellPathJson);
+          currentDoc.insertPictureInCell(
+            req.sectionIndex,
+            req.parentParaIndex,
+            cellLen,
+            req.cellPathJson,
+            bytes,
+            wHu,
+            hHu,
+            natW,
+            natH,
+            ext,
+            req.description || '삽입 이미지',
+            null,
+            null
+          );
+        } else {
+          const pLen = currentDoc.getParagraphLength(req.sectionIndex, req.paragraphIndex);
+          currentDoc.insertPictureEx(
+            JSON.stringify({
+              sectionIdx: req.sectionIndex,
+              paraIdx: req.paragraphIndex,
+              charOffset: pLen,
+              width: wHu,
+              height: hHu,
+              naturalWidthPx: natW,
+              naturalHeightPx: natH,
+              extension: ext,
+              description: req.description || '삽입 이미지'
+            }),
+            bytes
+          );
+        }
+
+        modifiedCount += 1;
+        activeEditHighlight = null;
+        rerenderKeepingScroll();
+        notify('onRuntimeMessage', `${req.description || '이미지'}을(를) 문서에 삽입했습니다.`);
+      } catch (e) {
+        console.error('handocInsertImage error', e);
+        notify('onRuntimeMessage', `이미지 삽입 오류: ${e.message || e}`);
+      }
+    };
+
+    window.handocUndo = () => {
+      if (!currentDoc || undoStack.length === 0) return;
+      try {
+        const currentSnap = currentDoc.saveSnapshot();
+        redoStack.push(currentSnap);
+        currentDoc.restoreSnapshot(undoStack.pop());
+        modifiedCount = Math.max(0, modifiedCount - 1);
+        activeEditHighlight = null;
+        rerenderKeepingScroll();
+      } catch (e) {
+        notify('onRuntimeMessage', `실행 취소 오류: ${e.message || e}`);
+      }
+    };
+
+    window.handocRedo = () => {
+      if (!currentDoc || redoStack.length === 0) return;
+      try {
+        const currentSnap = currentDoc.saveSnapshot();
+        undoStack.push(currentSnap);
+        currentDoc.restoreSnapshot(redoStack.pop());
+        modifiedCount += 1;
+        activeEditHighlight = null;
+        rerenderKeepingScroll();
+      } catch (e) {
+        notify('onRuntimeMessage', `다시 실행 오류: ${e.message || e}`);
+      }
+    };
+
+    window.handocSearch = (query) => {
+      searchMatches = [];
+      searchRectsByPage.clear();
+      activeHitIndex = 0;
+
+      if (!currentDoc || !query || query.trim().length === 0) {
+        drawAllOverlays();
+        notify('onSearchUpdated', 0, 0);
+        return;
+      }
+
+      try {
+        const raw = currentDoc.searchAllText(query, false, true);
+        searchMatches = JSON.parse(raw) || [];
+
+        searchMatches.forEach((m, idx) => {
+          let rects = [];
+          try {
+            if (m.cellContext) {
+              const cc = m.cellContext;
+              rects = JSON.parse(
+                currentDoc.getSelectionRectsInCell(
+                  m.sec, cc.parentPara, cc.ctrlIdx, cc.cellIdx, cc.cellPara,
+                  m.charOffset, cc.cellPara, m.charOffset + m.length
+                )
+              ) || [];
+            } else {
+              rects = JSON.parse(
+                currentDoc.getSelectionRects(m.sec, m.para, m.charOffset, m.para, m.charOffset + m.length)
+              ) || [];
+            }
+          } catch (_) {}
+
+          for (const r of rects) {
+            const pIdx = r.pageIndex ?? 0;
+            if (!searchRectsByPage.has(pIdx)) searchRectsByPage.set(pIdx, []);
+            searchRectsByPage.get(pIdx).push({ ...r, hitIndex: idx });
+          }
+        });
+
+        drawAllOverlays();
+        if (searchMatches.length > 0) {
+          scrollToHit(0);
+          notify('onSearchUpdated', 1, searchMatches.length);
+        } else {
+          notify('onSearchUpdated', 0, 0);
+        }
+      } catch (e) {
+        notify('onSearchUpdated', 0, 0);
+      }
+    };
+
+    function scrollToHit(idx) {
+      if (searchMatches.length === 0) return;
+      activeHitIndex = ((idx % searchMatches.length) + searchMatches.length) % searchMatches.length;
+      drawAllOverlays();
+
+      for (const [pageIdx, list] of searchRectsByPage.entries()) {
+        const found = list.find(r => r.hitIndex === activeHitIndex);
+        if (found) {
+          renderSinglePage(pageIdx);
+          const wrapper = pagesContainer.querySelector(`.page-wrapper[data-page="${pageIdx}"]`);
+          if (wrapper) wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          break;
+        }
+      }
+      notify('onSearchUpdated', activeHitIndex + 1, searchMatches.length);
+    }
+
+    window.handocStepSearch = (delta) => {
+      if (searchMatches.length === 0) return;
+      scrollToHit(activeHitIndex + delta);
+    };
+
+    window.handocReplaceAll = (query, replacement) => {
+      if (!currentDoc || !query) return;
+      try {
+        pushUndoSnapshot();
+        const res = JSON.parse(currentDoc.replaceAll(query, replacement, false));
+        const count = res && typeof res.count === 'number' ? res.count : 0;
+        if (count > 0) {
+          modifiedCount += count;
+          rerenderKeepingScroll();
+          window.handocSearch(replacement);
+          notify('onRuntimeMessage', `${count}곳을 '${replacement}'(으)로 변경했습니다.`);
+        } else {
+          const unused = undoStack.pop();
+          if (unused !== undefined) { try { currentDoc.discardSnapshot(unused); } catch (_) {} }
+          notify('onRuntimeMessage', '일치하는 텍스트를 찾지 못했습니다.');
+        }
+      } catch (e) {
+        notify('onRuntimeMessage', `바꾸기 오류: ${e.message || e}`);
+      }
+    };
+
+    window.handocExportDocument = (format, requestId, password = '') => {
+      if (!currentDoc) {
+        notify('onExportError', requestId, '열린 문서가 없습니다.');
+        return;
+      }
+      try {
+        let bytes;
+        if (password && password.length > 0) {
+          bytes = format === 'HWP'
+            ? currentDoc.exportHwpWithPassword(password)
+            : currentDoc.exportHwpxWithPassword(password);
+        } else {
+          bytes = format === 'HWP' ? currentDoc.exportHwp() : currentDoc.exportHwpx();
+        }
+        notify('onExportReady', requestId, format, uint8ToBase64(bytes));
+      } catch (e) {
+        notify('onExportError', requestId, String(e && e.message ? e.message : e));
+      }
+    };
+
+    window.handocExportPlainText = (requestId) => {
+      if (!currentDoc) {
+        notify('onExportError', requestId, '열린 문서가 없습니다.');
+        return;
+      }
+      try {
+        notify('onTextExportReady', requestId, currentDoc.getTextFileUnicode());
+      } catch (e) {
+        notify('onExportError', requestId, String(e && e.message ? e.message : e));
+      }
+    };
+
+    window.handocExportPagePng = (pageIdx, requestId) => {
+      if (!currentDoc) {
+        notify('onExportError', requestId, '열린 문서가 없습니다.');
+        return;
+      }
+      try {
+        const safeIdx = Math.max(0, Math.min(currentDoc.pageCount() - 1, Number(pageIdx) || 0));
+        const svgStr = currentDoc.renderPageSvg(safeIdx);
+        const meta = pageMetaList[safeIdx] || { width: 793.7, height: 1122.5 };
+        const scale = 2.0;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(meta.width * scale);
+        canvas.height = Math.round(meta.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          const dataUrl = canvas.toDataURL('image/png');
+          const b64 = dataUrl.split(',')[1] || '';
+          notify('onPagePngReady', requestId, safeIdx + 1, b64);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          notify('onExportError', requestId, '페이지 이미지 변환에 실패했습니다.');
+        };
+        img.src = url;
+      } catch (e) {
+        notify('onExportError', requestId, String(e && e.message ? e.message : e));
+      }
+    };
+
+    window.handocMarkSaved = () => {
+      clearSnapshots();
+      notifyDocumentState();
+    };
+
+    window.handocPreparePrint = (landscape, marginMm) => {
+      if (!currentDoc) return;
+      const orient = landscape ? 'landscape' : 'portrait';
+      const marginCss = marginMm >= 0 ? `${marginMm}mm` : '0';
+      printStyleEl.textContent = `@page { size: A4 ${orient}; margin: ${marginCss}; }`;
+
+      const total = currentDoc.pageCount();
+      for (let i = 0; i < total; i++) renderSinglePage(i);
+      requestAnimationFrame(() => notify('onPrintReady'));
+    };
+
+    window.addEventListener('resize', () => applyPageDimensions());
+
+    ensureWasm().then(() => {
+      notify('onEngineReady');
+    }).catch((err) => {
+      setStatus(`엔진 초기화 실패: ${err.message || err}`, false);
+      notify('onLoadError', String(err && err.message ? err.message : err));
+    });
+  </script>
+</body>
+</html>
