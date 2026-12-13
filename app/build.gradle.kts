@@ -6,18 +6,36 @@ plugins {
 
 android {
     namespace = "com.handoc.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.handoc.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 4
         versionName = "2.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
+        }
+    }
+
+    flavorDimensions += "channel"
+    productFlavors {
+        create("github") {
+            dimension = "channel"
+            // Direct GitHub APK distribution track (keeps self-update & original package ID)
+            applicationId = "com.handoc.app"
+            buildConfigField("boolean", "ENABLE_SELF_UPDATE", "true")
+            buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"github\"")
+        }
+        create("play") {
+            dimension = "channel"
+            // Google Play Store track (zero network/install permissions, Play-managed updates)
+            applicationId = "io.github.cybereun.handoc"
+            buildConfigField("boolean", "ENABLE_SELF_UPDATE", "false")
+            buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"play\"")
         }
     }
 

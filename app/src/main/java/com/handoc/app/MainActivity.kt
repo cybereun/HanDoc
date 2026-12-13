@@ -136,6 +136,7 @@ class MainActivity : ComponentActivity() {
                             saveDocumentLauncher.launch(event.suggestedName)
                         }
                         is UiEvent.InstallApk -> {
+                            if (!BuildConfig.ENABLE_SELF_UPDATE) return@collectLatest
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
                                 pendingInstallApkUri = event.apkUri
                                 snackbarHostState.showSnackbar("업데이트 설치를 위해 '이 출처 허용'을 켜 주세요.")

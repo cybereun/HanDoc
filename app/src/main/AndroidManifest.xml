@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Used strictly for optional GitHub Release update checks & APK download -->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Main manifest stays 100% offline with zero permissions.
+         GitHub APK track adds INTERNET & REQUEST_INSTALL_PACKAGES in src/github/AndroidManifest.xml. -->
 
     <application
         android:name=".HanDocApplication"

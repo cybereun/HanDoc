@@ -12,3 +12,4 @@ keystore/
 *.keystore
 dist/
 docs/downloads/
+play_store/builds/

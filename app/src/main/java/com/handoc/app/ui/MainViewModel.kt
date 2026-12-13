@@ -154,10 +154,13 @@ class MainViewModel(
 
     init {
         refreshAutoDraftInfo()
-        checkForAppUpdate(manual = false)
+        if (BuildConfig.ENABLE_SELF_UPDATE) {
+            checkForAppUpdate(manual = false)
+        }
     }
 
     fun checkForAppUpdate(manual: Boolean) {
+        if (!BuildConfig.ENABLE_SELF_UPDATE) return
         if (_uiState.value.isCheckingUpdate) return
         viewModelScope.launch {
             _uiState.update { it.copy(isCheckingUpdate = true) }
@@ -186,6 +189,7 @@ class MainViewModel(
     }
 
     fun openUpdateDialog() {
+        if (!BuildConfig.ENABLE_SELF_UPDATE) return
         if (_uiState.value.availableUpdate != null) {
             _uiState.update { it.copy(showUpdateDialog = true) }
         } else {
@@ -204,6 +208,7 @@ class MainViewModel(
     }
 
     fun startUpdateDownload() {
+        if (!BuildConfig.ENABLE_SELF_UPDATE) return
         val info = _uiState.value.availableUpdate ?: return
         val apkUrl = info.apkDownloadUrl
         if (apkUrl.isNullOrBlank()) {

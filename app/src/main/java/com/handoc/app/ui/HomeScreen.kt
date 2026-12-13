@@ -172,15 +172,17 @@ fun HomeScreen(
                     }
                 },
                 actions = {
-                    IconButton(
-                        onClick = onCheckUpdateClick,
-                        enabled = !isCheckingUpdate
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.SystemUpdate,
-                            contentDescription = "업데이트 확인",
-                            tint = if (availableUpdate != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
+                    if (BuildConfig.ENABLE_SELF_UPDATE) {
+                        IconButton(
+                            onClick = onCheckUpdateClick,
+                            enabled = !isCheckingUpdate
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.SystemUpdate,
+                                contentDescription = "업데이트 확인",
+                                tint = if (availableUpdate != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                     IconButton(onClick = onToggleDarkMode) {
                         Icon(
@@ -203,7 +205,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // New App Update Banner (when a newer GitHub Release is available)
-            if (availableUpdate != null) {
+            if (BuildConfig.ENABLE_SELF_UPDATE && availableUpdate != null) {
                 item {
                     Card(
                         modifier = Modifier
@@ -506,7 +508,7 @@ fun HomeScreen(
         }
     }
 
-    if (showUpdateDialog && availableUpdate != null) {
+    if (BuildConfig.ENABLE_SELF_UPDATE && showUpdateDialog && availableUpdate != null) {
         AppUpdateDialog(
             info = availableUpdate,
             downloadProgress = updateDownloadProgress,
