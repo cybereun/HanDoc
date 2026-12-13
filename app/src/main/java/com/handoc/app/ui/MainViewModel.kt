@@ -5,6 +5,9 @@ import android.util.Base64
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.handoc.app.BuildConfig
+import com.handoc.app.data.AppUpdateChecker
+import com.handoc.app.data.AppUpdateInfo
 import com.handoc.app.data.DocumentRepository
 import com.handoc.app.data.RecentDocumentEntity
 import com.handoc.app.data.UserPreferences
@@ -62,7 +65,11 @@ data class HanDocUiState(
     val showPageJumpDialog: Boolean = false,
     val showEncryptSaveDialog: Boolean = false,
     val autoDraftInfo: DraftInfo? = null,
-    val lastAutoSavedTime: Long = 0L
+    val lastAutoSavedTime: Long = 0L,
+    val availableUpdate: AppUpdateInfo? = null,
+    val isCheckingUpdate: Boolean = false,
+    val updateDownloadProgress: Int? = null,
+    val showUpdateDialog: Boolean = false
 )
 
 sealed interface ViewerCommand {
@@ -98,6 +105,8 @@ sealed interface UiEvent {
     data class RequestSaveEncryptedUri(val format: DocumentFormat, val suggestedName: String) : UiEvent
     data class RequestSaveAsHwpx(val suggestedName: String) : UiEvent
     data class CopyTextToClipboard(val text: String) : UiEvent
+    data class InstallApk(val apkUri: Uri) : UiEvent
+    data class OpenExternalUrl(val url: String) : UiEvent
 }
 
 private sealed interface PendingExportAction {
@@ -111,7 +120,8 @@ private sealed interface PendingExportAction {
 
 class MainViewModel(
     private val repository: DocumentRepository,
-    private val preferences: UserPreferences
+    private val preferences: UserPreferences,
+    private val updateChecker: AppUpdateChecker
 ) : ViewModel() {
 
     val recentDocuments: StateFlow<List<RecentDocumentEntity>> = repository
@@ -144,6 +154,83 @@ class MainViewModel(
 
     init {
         refreshAutoDraftInfo()
+        checkForAppUpdate(manual = false)
+    }
+
+    fun checkForAppUpdate(manual: Boolean) {
+        if (_uiState.value.isCheckingUpdate) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isCheckingUpdate = true) }
+            val result = updateChecker.checkLatestRelease()
+            _uiState.update { it.copy(isCheckingUpdate = false) }
+            result.onSuccess { info ->
+                if (info.isUpdateAvailable) {
+                    val skipped = preferences.skippedUpdateVersion == info.latestVersion
+                    if (manual || !skipped) {
+                        _uiState.update {
+                            it.copy(
+                                availableUpdate = info,
+                                showUpdateDialog = manual
+                            )
+                        }
+                    }
+                } else if (manual) {
+                    _events.emit(UiEvent.ShowMessage("현재 최신 버전(v${BuildConfig.VERSION_NAME})을 사용 중입니다."))
+                }
+            }.onFailure { err ->
+                if (manual) {
+                    _events.emit(UiEvent.ShowMessage("업데이트 확인 실패: 네트워크 연결을 확인해 주세요."))
+                }
+            }
+        }
+    }
+
+    fun openUpdateDialog() {
+        if (_uiState.value.availableUpdate != null) {
+            _uiState.update { it.copy(showUpdateDialog = true) }
+        } else {
+            checkForAppUpdate(manual = true)
+        }
+    }
+
+    fun dismissUpdateDialog() {
+        _uiState.update { it.copy(showUpdateDialog = false) }
+    }
+
+    fun skipAvailableUpdate() {
+        val ver = _uiState.value.availableUpdate?.latestVersion ?: return
+        preferences.skippedUpdateVersion = ver
+        _uiState.update { it.copy(availableUpdate = null, showUpdateDialog = false) }
+    }
+
+    fun startUpdateDownload() {
+        val info = _uiState.value.availableUpdate ?: return
+        val apkUrl = info.apkDownloadUrl
+        if (apkUrl.isNullOrBlank()) {
+            openUpdateWebsite(info.releasePageUrl)
+            return
+        }
+        if (_uiState.value.updateDownloadProgress != null) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(updateDownloadProgress = 0) }
+            val res = updateChecker.downloadApk(apkUrl, info.apkFileName) { pct ->
+                _uiState.update { it.copy(updateDownloadProgress = pct) }
+            }
+            _uiState.update { it.copy(updateDownloadProgress = null) }
+            res.onSuccess { apkUri ->
+                _uiState.update { it.copy(showUpdateDialog = false) }
+                _events.emit(UiEvent.InstallApk(apkUri))
+            }.onFailure { err ->
+                _events.emit(UiEvent.ShowMessage(err.message ?: "업데이트 다운로드에 실패했습니다."))
+            }
+        }
+    }
+
+    fun openUpdateWebsite(url: String = AppUpdateChecker.WEBSITE_URL) {
+        _uiState.update { it.copy(showUpdateDialog = false) }
+        viewModelScope.launch {
+            _events.emit(UiEvent.OpenExternalUrl(url))
+        }
     }
 
     fun refreshAutoDraftInfo() {
@@ -1005,11 +1092,12 @@ class MainViewModel(
 
     class Factory(
         private val repository: DocumentRepository,
-        private val preferences: UserPreferences
+        private val preferences: UserPreferences,
+        private val updateChecker: AppUpdateChecker
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return MainViewModel(repository, preferences) as T
+            return MainViewModel(repository, preferences, updateChecker) as T
         }
     }
 }

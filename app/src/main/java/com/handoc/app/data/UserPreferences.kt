@@ -38,11 +38,18 @@ class UserPreferences(context: Context) {
             prefs.edit().putBoolean(KEY_KEEP_SCREEN_ON, value).apply()
         }
 
+    var skippedUpdateVersion: String
+        get() = prefs.getString(KEY_SKIPPED_UPDATE, "") ?: ""
+        set(value) {
+            prefs.edit().putString(KEY_SKIPPED_UPDATE, value).apply()
+        }
+
     companion object {
         private const val KEY_VIEW_MODE = "view_mode"
         private const val KEY_ZOOM = "zoom_percent"
         private const val KEY_DARK_MODE = "dark_mode"
         private const val KEY_INVERT_PAGES = "invert_pages"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        private const val KEY_SKIPPED_UPDATE = "skipped_update_version"
     }
 }

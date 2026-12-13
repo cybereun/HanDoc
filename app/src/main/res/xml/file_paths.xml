@@ -2,5 +2,6 @@
 <paths>
     <cache-path name="shared_docs" path="shared/" />
     <cache-path name="render_assets" path="render_assets/" />
+    <cache-path name="apk_updates" path="updates/" />
     <files-path name="samples" path="samples/" />
 </paths>

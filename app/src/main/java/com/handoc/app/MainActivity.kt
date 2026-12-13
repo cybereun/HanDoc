@@ -5,9 +5,11 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.print.PrintAttributes
 import android.print.PrintManager
+import android.provider.Settings
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.webkit.WebView
@@ -43,10 +45,11 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels {
         val app = application as HanDocApplication
-        MainViewModel.Factory(app.repository, app.preferences)
+        MainViewModel.Factory(app.repository, app.preferences, app.updateChecker)
     }
 
     private var activeViewerWebView: WebView? = null
+    private var pendingInstallApkUri: Uri? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -102,6 +105,16 @@ class MainActivity : ComponentActivity() {
                 if (uri != null) viewModel.onPhotoPickedForInsert(uri)
             }
 
+            val unknownSourcesLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.StartActivityForResult()
+            ) {
+                val apkUri = pendingInstallApkUri
+                if (apkUri != null && (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls())) {
+                    pendingInstallApkUri = null
+                    launchApkInstaller(apkUri)
+                }
+            }
+
             LaunchedEffect(Unit) {
                 viewModel.events.collectLatest { event ->
                     when (event) {
@@ -121,6 +134,22 @@ class MainActivity : ComponentActivity() {
                         is UiEvent.RequestSaveAsHwpx -> {
                             pendingSaveFormat = DocumentFormat.HWPX
                             saveDocumentLauncher.launch(event.suggestedName)
+                        }
+                        is UiEvent.InstallApk -> {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+                                pendingInstallApkUri = event.apkUri
+                                snackbarHostState.showSnackbar("업데이트 설치를 위해 '이 출처 허용'을 켜 주세요.")
+                                val permIntent = Intent(
+                                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    Uri.parse("package:$packageName")
+                                )
+                                unknownSourcesLauncher.launch(permIntent)
+                            } else {
+                                launchApkInstaller(event.apkUri)
+                            }
+                        }
+                        is UiEvent.OpenExternalUrl -> {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(event.url)))
                         }
                         is UiEvent.ShareFile -> {
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
@@ -167,8 +196,17 @@ class MainActivity : ComponentActivity() {
                             HomeScreen(
                                 recentDocuments = recentDocs,
                                 autoDraftInfo = uiState.autoDraftInfo,
+                                availableUpdate = uiState.availableUpdate,
+                                isCheckingUpdate = uiState.isCheckingUpdate,
+                                updateDownloadProgress = uiState.updateDownloadProgress,
+                                showUpdateDialog = uiState.showUpdateDialog,
                                 darkMode = uiState.darkMode,
                                 onToggleDarkMode = viewModel::toggleDarkMode,
+                                onCheckUpdateClick = viewModel::openUpdateDialog,
+                                onDismissUpdateDialog = viewModel::dismissUpdateDialog,
+                                onStartUpdateDownload = viewModel::startUpdateDownload,
+                                onOpenUpdateWebsite = viewModel::openUpdateWebsite,
+                                onSkipUpdate = viewModel::skipAvailableUpdate,
                                 onPickFile = { openDocumentLauncher.launch(arrayOf("*/*")) },
                                 onPickPdfConvert = { openDocumentLauncher.launch(arrayOf("application/pdf")) },
                                 onCreateFromTemplate = viewModel::createNewFromTemplate,
@@ -296,6 +334,15 @@ class MainActivity : ComponentActivity() {
             }
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    private fun launchApkInstaller(apkUri: Uri) {
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(apkUri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        startActivity(intent)
     }
 
     override fun onNewIntent(intent: Intent) {

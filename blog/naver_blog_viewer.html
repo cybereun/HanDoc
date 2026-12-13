@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HanDoc 네이버 블로그 원고 복사 뷰어</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+      padding-bottom: 80px;
+    }
+
+    /* Sticky Copy Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+    }
+    .toolbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .badge-naver {
+      background: #03c75a;
+      color: #ffffff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .badge-count {
+      background: #1e293b;
+      color: #93c5fd;
+      border: 1px solid #334155;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-naver { background: #03c75a; color: #ffffff; }
+    .btn-naver:hover { background: #02b350; }
+    .btn-blue { background: #2563eb; color: #ffffff; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-dark { background: #334155; color: #f8fafc; }
+    .btn-dark:hover { background: #475569; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Guide Card */
+    .guide-wrap {
+      max-width: 820px;
+      margin: 22px auto 16px;
+      padding: 0 16px;
+    }
+    .guide-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 13.5px;
+      color: #1e3a8a;
+      line-height: 1.65;
+    }
+    .guide-box strong { color: #0f172a; }
+
+    /* Naver SmartEditor Style Paper */
+    .editor-sheet {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+      padding: 40px 44px 56px;
+    }
+    .title-box {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+    }
+    .title-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #03c75a;
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    #post-title {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.38;
+      color: #0f172a;
+      font-weight: 800;
+      word-break: keep-all;
+    }
+
+    /* Preview image wrapper */
+    .preview-figure {
+      margin: 24px auto;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .preview-figure img {
+      max-width: 340px;
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+      display: block;
+      margin: 0 auto 10px;
+    }
+    .preview-caption {
+      font-size: 13px;
+      color: #64748b;
+      margin: 0;
+    }
+    .preview-file-chip {
+      display: inline-block;
+      margin-top: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 640px) {
+      .editor-sheet { padding: 24px 18px 40px; }
+      #post-title { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="toolbar-title">
+        <span class="badge-naver">NAVER BLOG</span>
+        <span>HanDoc 원고 복사 뷰어</span>
+        <span class="badge-count" id="char-count-badge">글자수 계산 중...</span>
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn btn-dark" onclick="copyTitle()">1. 제목 복사</button>
+        <button class="btn btn-naver" onclick="copyBodyForNaver(false)">2. 본문 복사 (네이버 붙여넣기용)</button>
+        <button class="btn btn-blue" onclick="copyBodyForNaver(true)">본문+이미지 태그 복사</button>
+        <button class="btn btn-dark" onclick="copyTags()">3. 해시태그 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-wrap">
+    <div class="guide-box">
+      <strong>네이버 스마트에디터 ONE 붙여넣기 순서 (1분 완성):</strong><br />
+      ① <strong>[1. 제목 복사]</strong> 클릭 → 네이버 블로그 제목 칸에 <code>Ctrl+V</code><br />
+      ② <strong>[2. 본문 복사 (네이버 붙여넣기용)]</strong> 클릭 → 본문 칸에 <code>Ctrl+V</code> (표·소제목·인용구·굵게 서식이 그대로 유지됩니다!)<br />
+      ③ 본문 속 <code>[📷 사진 삽입: images/01_home.png ...]</code> 표시 위치에 <code>HanDoc\blog\images\</code> 폴더의 PNG 사진 7장을 드래그해 넣으세요.<br />
+      ④ <strong>[3. 해시태그 복사]</strong> 클릭 → 하단 태그 입력란에 붙여넣기!
+    </div>
+  </div>
+
+  <main class="editor-sheet">
+    <div class="title-box">
+      <div class="title-label">블로그 제목</div>
+      <h1 id="post-title">종료 광고 없는 안드로이드 한글뷰어 앱 HanDoc 직접 만들었습니다! (HWP·HWPX 열기·수정·S펜 서명·PDF 변환)</h1>
+    </div>
+
+    <figure class="preview-figure" data-img-file="00_thumbnail_1x1.jpg" data-caption="HanDoc 대표 썸네일 (1:1)">
+      <img src="./images/00_thumbnail_1x1.jpg" alt="HanDoc 1:1 블로그 대표 썸네일" style="max-width:420px;" />
+      <p class="preview-caption">▲ 블로그 대표 썸네일 (1:1 정사각형 · 네이버 검색 피드 최적화)</p>
+      <span class="preview-file-chip">파일명: images/00_thumbnail_1x1.jpg</span>
+    </figure>
+
+    <!-- Rich Inline-Styled Article Body (Naver SmartEditor ONE friendly) -->
+    <article id="blog-body" style="font-size:16px; line-height:1.85; color:#222222; word-break:keep-all;">
+
+      <!-- AEO TL;DR Callout Box -->
+      <blockquote style="margin:0 0 28px 0; padding:18px 20px; background-color:#f0f7ff; border-left:4px solid #1e4e8c; border-radius:6px; color:#1e293b;">
+        <p style="margin:0 0 8px 0; font-weight:700; color:#1e4e8c; font-size:16px;">📌 한눈에 요약 (핵심 답변)</p>
+        <p style="margin:0 0 10px 0;"><strong>HanDoc(한독)</strong>은 안드로이드 스마트폰에서 <strong>종료 광고 없이 100% 오프라인</strong>으로 HWP·HWPX·HWP3 문서를 원본 그대로 열고, 글자·표 수정, S펜 서명 삽입, PDF→한글 변환, 암호 저장, 무선 인쇄·A4 PDF 출력까지 지원하는 <strong>14.1MB 초경량 무료 앱</strong>입니다.</p>
+        <p style="margin:0 0 4px 0;">• <strong>공식 안내 및 APK 다운로드</strong>: <a href="https://cybereun.github.io/HanDoc/" target="_blank" style="color:#1d4ed8; font-weight:700;">https://cybereun.github.io/HanDoc/</a></p>
+        <p style="margin:0;">• <strong>GitHub 릴리즈 (v2.0.0)</strong>: <a href="https://github.com/cybereun/HanDoc/releases/tag/v2.0.0" target="_blank" style="color:#1d4ed8;">https://github.com/cybereun/HanDoc/releases/tag/v2.0.0</a></p>
+      </blockquote>
+
+      <h2 style="margin:34px 0 14px 0; font-size:21px; font-weight:800; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">왜 광고 없는 한글뷰어 앱을 직접 만들었을까?</h2>
+
+      <p style="margin:0 0 14px 0;">직장인, 공무원, 학생, 학부모라면 카카오톡이나 이메일로 <strong>.hwp · .hwpx</strong> 공문서나 가정통신문을 자주 받습니다. 저도 기존 유명 한글뷰어 앱을 오래 썼는데, 문서를 잠깐 보고 <strong>앱을 종료할 때마다 어김없이 튀어나오는 전면 광고</strong> 때문에 매번 짜증이 났습니다.</p>
+
+      <p style="margin:0 0 18px 0;">날짜나 오타 한 줄만 고치고 싶어도 유료 구독을 요구하고, 앱 용량만 수백 MB를 차지하는 것도 늘 불편했습니다. 그래서 <strong>"종료 광고 없이 가볍지만, 실제 현장에서 꼭 필요한 기능은 다 들어 있는 한글 문서 앱을 직접 만들자"</strong>는 마음으로 <strong>HanDoc</strong>을 개발했습니다.</p>
+
+      <figure class="preview-figure" data-img-file="01_home.png" data-caption="HanDoc 홈 화면 — 파일 열기, 새 문서, PDF 변환, 샘플 체험">
+        <img src="./images/01_home.png" alt="HanDoc 홈 화면" />
+        <p class="preview-caption">▲ HanDoc 홈 화면 — 파일 열기, 새 문서, PDF 변환, 샘플 체험</p>
+        <span class="preview-file-chip">파일명: images/01_home.png</span>
+      </figure>
+
+      <h2 style="margin:36px 0 14px 0; font-size:21px; font-weight:800; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">Q. HanDoc의 가장 큰 장점은 무엇인가요?</h2>
+
+      <p style="margin:0 0 16px 0;"><strong>광고 0%, 100% 오프라인 보안, PC 한컴 원본과 동일한 정밀 조판, 터치 간편 편집과 S펜 서명을 14.1MB 단일 앱에 모두 담았습니다.</strong></p>
+
+      <table style="width:100%; border-collapse:collapse; margin:18px 0 24px 0; font-size:14.5px; border:1px solid #cbd5e1;">
+        <thead>
+          <tr style="background-color:#eff6ff; color:#1e3a8a;">
+            <th style="border:1px solid #cbd5e1; padding:10px 12px; text-align:left; width:24%;">비교 항목</th>
+            <th style="border:1px solid #cbd5e1; padding:10px 12px; text-align:left; width:36%;">기존 무료 한글뷰어</th>
+            <th style="border:1px solid #cbd5e1; padding:10px 12px; text-align:left; width:40%;">HanDoc v2.0.0</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px; font-weight:700; background-color:#f8fafc;">종료·전면 광고</td>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px;">종료 시 팝업 광고 노출</td>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px; font-weight:700; color:#1e4e8c;">광고 0% (무료·무광고)</td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px; font-weight:700; background-color:#f8fafc;">문서 보안</td>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px;">일부 외부 서버 전송</td>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px; font-weight:700; color:#1e4e8c;">100% 오프라인 기기 내 처리</td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px; font-weight:700; background-color:#f8fafc;">원본 조판</td>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px;">표 깨짐·줄바꿈 틀어짐</td>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px; font-weight:700; color:#1e4e8c;">rHWP 엔진 + 한글 폰트 내장</td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px; font-weight:700; background-color:#f8fafc;">간편 편집</td>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px;">읽기 전용 또는 유료</td>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px; font-weight:700; color:#1e4e8c;">문단·표 수정 · S펜 서명 · PDF 변환</td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px; font-weight:700; background-color:#f8fafc;">앱 용량</td>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px;">100MB~300MB+</td>
+            <td style="border:1px solid #cbd5e1; padding:9px 12px; font-weight:700; color:#1e4e8c;">14.1MB 초경량</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin:24px 0 8px 0; font-size:17.5px; font-weight:800; color:#1e4e8c;">1. 종료 광고 제로 &amp; 100% 오프라인 보안</h3>
+      <p style="margin:0 0 14px 0;">배너 광고도, 종료 시 전면 광고도 전혀 없습니다. 모든 문서 처리가 기기 내부에서만 이뤄져 공문서·계약서·이력서가 외부 서버로 전송될 걱정이 없습니다.</p>
+
+      <h3 style="margin:24px 0 8px 0; font-size:17.5px; font-weight:800; color:#1e4e8c;">2. PC 한글 원본과 동일한 정밀 조판</h3>
+      <p style="margin:0 0 14px 0;">오픈소스 <strong>rhwp</strong>(Rust+WASM) 조판 엔진과 대표 한글 폰트(Pretendard·나눔명조)를 앱에 내장했습니다. HWP 5.0·3.0, HWPX, HML의 다단, 병합 표, 여백, 이미지, 수식, 머리말/꼬리말까지 PC 한글 원본 레이아웃 그대로 선명하게 보여 줍니다.</p>
+
+      <figure class="preview-figure" data-img-file="03_viewer.png" data-caption="HanDoc 원본 조판 뷰어 화면 — 표, 병합 셀, 한글 폰트, 화면 맞춤">
+        <img src="./images/03_viewer.png" alt="HanDoc 원본 조판 뷰어 화면" />
+        <p class="preview-caption">▲ HanDoc 원본 조판 뷰어 화면 — 표, 병합 셀, 한글 폰트, 화면 맞춤</p>
+        <span class="preview-file-chip">파일명: images/03_viewer.png</span>
+      </figure>
+
+      <h3 style="margin:24px 0 8px 0; font-size:17.5px; font-weight:800; color:#1e4e8c;">3. 문단·표 셀 터치 수정 &amp; 찾기/바꾸기</h3>
+      <p style="margin:0 0 14px 0;">상단 <strong>편집(연필)</strong> 버튼을 누르고 고칠 문장이나 표 칸을 터치하면 간편 편집 시트가 열립니다. 오타·날짜 수정은 물론 굵게·기울임·밑줄·취소선, 글자 크기·색상, 정렬, 표 행/열 추가·삭제, 문서 전체 <strong>찾기 및 바꾸기</strong>, 실행 취소(Undo/Redo)까지 지원합니다.</p>
+
+      <figure class="preview-figure" data-img-file="04_edit_sheet.png" data-caption="HanDoc 간편 편집 시트 — 글자·서식 수정, S펜 서명, 사진 삽입">
+        <img src="./images/04_edit_sheet.png" alt="HanDoc 간편 편집 시트" />
+        <p class="preview-caption">▲ HanDoc 간편 편집 시트 — 글자·서식 수정, S펜 서명, 사진 삽입</p>
+        <span class="preview-file-chip">파일명: images/04_edit_sheet.png</span>
+      </figure>
+
+      <h3 style="margin:24px 0 8px 0; font-size:17.5px; font-weight:800; color:#1e4e8c;">4. 갤럭시 S펜·손글씨 서명 &amp; 사진 삽입</h3>
+      <p style="margin:0 0 14px 0;">신청서나 계약서에 사인을 넣으려고 출력·스캔할 필요가 없습니다. <strong>[S펜/손글씨 서명]</strong>으로 화면에 직접 서명하면 투명 PNG로 문서나 표 칸에 바로 삽입됩니다. 갤러리 사진 첨부와 4종 새 문서 템플릿(빈 문서·회의록·업무 보고서·메모)도 기본 제공합니다.</p>
+
+      <figure class="preview-figure" data-img-file="05_signature_pad.png" data-caption="HanDoc S펜·손글씨 서명 패드 — 투명 PNG 사인 삽입">
+        <img src="./images/05_signature_pad.png" alt="HanDoc S펜 서명 패드" />
+        <p class="preview-caption">▲ HanDoc S펜·손글씨 서명 패드 — 투명 PNG 사인 삽입</p>
+        <span class="preview-file-chip">파일명: images/05_signature_pad.png</span>
+      </figure>
+
+      <figure class="preview-figure" data-img-file="02_templates.png" data-caption="HanDoc 새 한글 문서 템플릿 4종">
+        <img src="./images/02_templates.png" alt="HanDoc 새 한글 문서 템플릿 4종" />
+        <p class="preview-caption">▲ HanDoc 새 한글 문서 템플릿 4종</p>
+        <span class="preview-file-chip">파일명: images/02_templates.png</span>
+      </figure>
+
+      <h3 style="margin:24px 0 8px 0; font-size:17.5px; font-weight:800; color:#1e4e8c;">5. PDF → 한글 변환 · 암호 저장 · 무선 인쇄 · DeX 지원</h3>
+      <ul style="margin:0 0 16px 0; padding-left:20px;">
+        <li style="margin-bottom:6px;"><strong>PDF → 한글 변환</strong>: PDF 파일을 편집 가능한 한글 문서로 변환해 수정·저장할 수 있습니다.</li>
+        <li style="margin-bottom:6px;"><strong>암호 열기 &amp; 암호 저장</strong>: 암호 걸린 문서를 열고, 공유 시 열기 암호를 걸어 저장할 수 있습니다.</li>
+        <li style="margin-bottom:6px;"><strong>인쇄 &amp; PNG 공유</strong>: 무선 프린터 인쇄, A4 PDF 저장, 현재 쪽 고해상도 PNG 카톡 공유를 지원합니다.</li>
+        <li style="margin-bottom:6px;"><strong>자동 임시 저장 &amp; 삼성 DeX</strong>: 편집 중 2.5초마다 초안이 자동 백업되며, 태블릿·DeX 대화면에서는 좌측 쪽 탐색 바와 <code>Ctrl+S/F/Z/P</code> 단축키가 동작합니다.</li>
+      </ul>
+
+      <figure class="preview-figure" data-img-file="06_save_menu.png" data-caption="HanDoc 저장 및 공유 메뉴 — 덮어쓰기, 암호 저장, PNG 공유">
+        <img src="./images/06_save_menu.png" alt="HanDoc 저장 및 공유 메뉴" />
+        <p class="preview-caption">▲ HanDoc 저장 및 공유 메뉴 — 덮어쓰기, 암호 저장, PNG 공유</p>
+        <span class="preview-file-chip">파일명: images/06_save_menu.png</span>
+      </figure>
+
+      <figure class="preview-figure" data-img-file="07_print_dialog.png" data-caption="HanDoc 인쇄 및 PDF 출력 설정">
+        <img src="./images/07_print_dialog.png" alt="HanDoc 인쇄 및 PDF 출력 설정" />
+        <p class="preview-caption">▲ HanDoc 인쇄 및 PDF 출력 설정</p>
+        <span class="preview-file-chip">파일명: images/07_print_dialog.png</span>
+      </figure>
+
+      <h2 style="margin:36px 0 14px 0; font-size:21px; font-weight:800; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">Q. HanDoc 다운로드 및 사용 방법은?</h2>
+
+      <p style="margin:0 0 14px 0;"><strong>공식 웹사이트에서 APK를 내려받아 30초 만에 설치하고 회원가입 없이 바로 사용할 수 있습니다.</strong></p>
+
+      <ol style="margin:0 0 20px 0; padding-left:20px;">
+        <li style="margin-bottom:8px;"><strong>설치</strong>: <a href="https://cybereun.github.io/HanDoc/" target="_blank" style="color:#1d4ed8; font-weight:700;">공식 웹사이트</a>에서 <code>HanDoc-v2.0.0-release.apk</code>(14.1MB)를 받아 실행합니다. (최초 1회 출처 허용 필요)</li>
+        <li style="margin-bottom:8px;"><strong>열기</strong>: 앱의 <strong>[파일 열기]</strong>나 카카오톡·내 파일에서 한글 파일을 탭해 바로 엽니다. <strong>[샘플 체험]</strong>으로 즉시 테스트도 가능합니다.</li>
+        <li style="margin-bottom:8px;"><strong>읽기</strong>: 더블탭으로 확대/화면 맞춤을 전환하고, 긴 문서는 하단 <strong>쪽 · 이동</strong> 바로 점프합니다. 본문 롱프레스로 텍스트 복사, 더보기 메뉴에서 <strong>용지 야간 반전(눈 보호)</strong>도 켤 수 있습니다.</li>
+        <li style="margin-bottom:8px;"><strong>편집·서명</strong>: <strong>연필 아이콘</strong> → 문장·표 칸 터치 → 글자·서식 수정 또는 <strong>S펜 서명·사진 삽입</strong> 후 적용합니다.</li>
+        <li style="margin-bottom:8px;"><strong>저장·출력</strong>: <strong>디스켓 아이콘</strong>으로 덮어쓰기·다른 이름 저장·암호 저장·PNG 공유를, <strong>프린터 아이콘</strong>으로 무선 인쇄 및 A4 PDF 저장을 진행합니다.</li>
+      </ol>
+
+      <h2 style="margin:36px 0 14px 0; font-size:21px; font-weight:800; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">자주 묻는 질문 (FAQ)</h2>
+
+      <p style="margin:0 0 12px 0;"><strong>Q1. 정말 무료이고 종료 광고가 없나요?</strong><br />네. MIT 오픈소스 프로젝트로 광고, 구독, 로그인이 전혀 없습니다.</p>
+      <p style="margin:0 0 12px 0;"><strong>Q2. 구형 .hwp와 최신 .hwpx 모두 지원하나요?</strong><br />네. HWP 5.0·3.0, HWPX, HML 모두 열기·편집·저장이 가능하며 PC 한컴 한글에서도 정상 호환됩니다.</p>
+      <p style="margin:0 0 12px 0;"><strong>Q3. 인터넷 없는 오프라인에서도 쓸 수 있나요?</strong><br />네. 엔진과 한글 폰트가 내장되어 비행기 모드에서도 완벽히 작동합니다.</p>
+      <p style="margin:0 0 12px 0;"><strong>Q4. S펜이 없는 안드로이드 폰에서도 서명이 되나요?</strong><br />네. Android 8.0 이상 모든 기기에서 손가락으로도 부드럽게 서명할 수 있습니다.</p>
+
+      <p style="margin:18px 0 8px 0;"><strong>Q5. 이런 분들께 특히 추천합니다</strong></p>
+      <ul style="margin:0 0 22px 0; padding-left:20px;">
+        <li style="margin-bottom:5px;">한글뷰어를 닫을 때마다 뜨는 종료 광고에 지치신 분</li>
+        <li style="margin-bottom:5px;">밖에서 급하게 공문서·가정통신문·계약서 오타를 수정하거나 S펜으로 서명해 보내야 하는 직장인·공무원·학부모·대학생</li>
+        <li style="margin-bottom:5px;">보안 때문에 회사 문서나 개인 서류를 외부 클라우드 서버에 올리기 꺼림칙한 분</li>
+        <li style="margin-bottom:5px;">PDF로 받은 양식을 스마트폰에서 한글 문서로 바꿔 바로 편집·인쇄하고 싶은 분</li>
+      </ul>
+
+      <h2 style="margin:36px 0 14px 0; font-size:21px; font-weight:800; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">마무리</h2>
+
+      <p style="margin:0 0 14px 0;">종료 광고 때문에 스트레스받던 분들과 밖에서 한글 문서를 간편하게 수정·서명·출력하고 싶은 분들께 <strong>HanDoc</strong>이 도움이 되길 바랍니다.</p>
+
+      <p style="margin:0 0 4px 0;">• <strong>공식 다운로드</strong>: <a href="https://cybereun.github.io/HanDoc/" target="_blank" style="color:#1d4ed8; font-weight:700;">https://cybereun.github.io/HanDoc/</a></p>
+      <p style="margin:0 0 20px 0;">• <strong>GitHub (Lebi_Cybereun)</strong>: <a href="https://github.com/cybereun/HanDoc" target="_blank" style="color:#1d4ed8;">https://github.com/cybereun/HanDoc</a></p>
+
+      <p id="post-tags" style="margin:24px 0 0 0; color:#0284c7; font-size:14.5px; font-weight:600; line-height:1.8;">#안드로이드한글뷰어 #광고없는한글뷰어 #HWP뷰어 #HWPX뷰어 #스마트폰한글파일열기 #모바일한글편집 #HWP수정앱 #HanDoc #한독 #무료한글뷰어 #오프라인한글뷰어 #S펜서명 #PDF한글변환 #삼성DeX #직장인필수앱 #공무원필수앱 #대학생필수앱 #오픈소스앱</p>
+    </article>
+  </main>
+
+  <div id="toast">복사되었습니다!</div>
+
+  <script>
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function updateCharCount() {
+      const titleText = document.getElementById('post-title').innerText.trim();
+      const clone = document.getElementById('blog-body').cloneNode(true);
+      clone.querySelectorAll('.preview-figure').forEach((f) => f.remove());
+      const bodyText = clone.innerText.replace(/\n{2,}/g, '\n').trim();
+      const full = titleText + '\n' + bodyText;
+      const withSpaces = full.length;
+      const noSpaces = full.replace(/\s+/g, '').length;
+      document.getElementById('char-count-badge').textContent =
+        `공백 포함 ${withSpaces.toLocaleString()}자 · 공백 제외 ${noSpaces.toLocaleString()}자`;
+    }
+
+    async function copyPlainText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+
+    function copyTitle() {
+      copyPlainText(document.getElementById('post-title').innerText.trim(), '✅ 블로그 제목이 복사되었습니다!');
+    }
+
+    function copyTags() {
+      copyPlainText(document.getElementById('post-tags').innerText.trim(), '✅ 해시태그 18개가 복사되었습니다!');
+    }
+
+    async function copyBodyForNaver(includeImgTags) {
+      const clone = document.getElementById('blog-body').cloneNode(true);
+
+      clone.querySelectorAll('.preview-figure').forEach((fig) => {
+        const file = fig.getAttribute('data-img-file') || '';
+        const cap = fig.getAttribute('data-caption') || '';
+        if (includeImgTags) {
+          fig.querySelectorAll('.preview-file-chip').forEach((c) => c.remove());
+        } else {
+          // Replace figure with a clean placeholder paragraph so Naver SmartEditor pastes with zero broken images
+          const p = document.createElement('p');
+          p.setAttribute('style', 'margin:18px 0; padding:10px 14px; background-color:#f8fafc; border:1px dashed #94a3b8; border-radius:6px; color:#475569; font-size:13.5px; text-align:center;');
+          p.textContent = `[📷 사진 삽입: images/${file} — ${cap}]`;
+          fig.replaceWith(p);
+        }
+      });
+
+      const htmlString = clone.innerHTML;
+      const plainString = clone.innerText.trim();
+
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          const item = new ClipboardItem({
+            'text/html': new Blob([htmlString], { type: 'text/html' }),
+            'text/plain': new Blob([plainString], { type: 'text/plain' })
+          });
+          await navigator.clipboard.write([item]);
+          showToast(includeImgTags
+            ? '✅ 본문(이미지 태그 포함) 복사 완료! Ctrl+V로 붙여넣으세요.'
+            : '✅ 네이버 붙여넣기용 서식 본문 복사 완료! 스마트에디터에 Ctrl+V 하세요.');
+          return;
+        }
+      } catch (_) {}
+
+      // Fallback rich selection copy
+      const temp = document.createElement('div');
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      temp.innerHTML = htmlString;
+      document.body.appendChild(temp);
+      const range = document.createRange();
+      range.selectNodeContents(temp);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      document.execCommand('copy');
+      sel.removeAllRanges();
+      document.body.removeChild(temp);
+      showToast('✅ 네이버 붙여넣기용 본문 복사 완료! 스마트에디터에 Ctrl+V 하세요.');
+    }
+
+    document.addEventListener('DOMContentLoaded', updateCharCount);
+  </script>
+</body>
+</html>

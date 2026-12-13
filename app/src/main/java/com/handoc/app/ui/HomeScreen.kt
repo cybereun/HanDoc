@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -39,6 +40,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -48,6 +50,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,7 +66,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.handoc.app.BuildConfig
 import com.handoc.app.R
+import com.handoc.app.data.AppUpdateInfo
 import com.handoc.app.data.RecentDocumentEntity
 import com.handoc.app.model.DocumentTemplate
 import com.handoc.app.model.DraftInfo
@@ -86,8 +92,17 @@ private enum class HomeFilter(val label: String) {
 fun HomeScreen(
     recentDocuments: List<RecentDocumentEntity>,
     autoDraftInfo: DraftInfo?,
+    availableUpdate: AppUpdateInfo?,
+    isCheckingUpdate: Boolean,
+    updateDownloadProgress: Int?,
+    showUpdateDialog: Boolean,
     darkMode: Boolean,
     onToggleDarkMode: () -> Unit,
+    onCheckUpdateClick: () -> Unit,
+    onDismissUpdateDialog: () -> Unit,
+    onStartUpdateDownload: () -> Unit,
+    onOpenUpdateWebsite: (String) -> Unit,
+    onSkipUpdate: () -> Unit,
     onPickFile: () -> Unit,
     onPickPdfConvert: () -> Unit,
     onCreateFromTemplate: (DocumentTemplate) -> Unit,
@@ -157,6 +172,16 @@ fun HomeScreen(
                     }
                 },
                 actions = {
+                    IconButton(
+                        onClick = onCheckUpdateClick,
+                        enabled = !isCheckingUpdate
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.SystemUpdate,
+                            contentDescription = "업데이트 확인",
+                            tint = if (availableUpdate != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                     IconButton(onClick = onToggleDarkMode) {
                         Icon(
                             imageVector = if (darkMode) Icons.Default.LightMode else Icons.Default.DarkMode,
@@ -177,6 +202,57 @@ fun HomeScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // New App Update Banner (when a newer GitHub Release is available)
+            if (availableUpdate != null) {
+                item {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onCheckUpdateClick),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFDBEAFE))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.SystemUpdate,
+                                    contentDescription = null,
+                                    tint = BrandBlue
+                                )
+                                Column {
+                                    Text(
+                                        text = "새 버전 업데이트 (v${availableUpdate.latestVersion})",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF0F294D)
+                                    )
+                                    Text(
+                                        text = "현재 v${availableUpdate.currentVersion} → 탭하여 바로 업데이트",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color(0xFF1E3A8A)
+                                    )
+                                }
+                            }
+                            Button(
+                                onClick = onCheckUpdateClick,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                            ) {
+                                Text("업데이트", maxLines = 1, softWrap = false)
+                            }
+                        }
+                    }
+                }
+            }
+
             // Auto-Save Draft Recovery Banner (if unexpected exit occurred mid-edit)
             if (autoDraftInfo != null) {
                 item {
@@ -235,25 +311,42 @@ fun HomeScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                         )
+                        val actionButtonPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Button(
                                 onClick = onPickFile,
-                                modifier = Modifier.weight(1.2f)
+                                modifier = Modifier
+                                    .weight(1.2f)
+                                    .height(46.dp),
+                                contentPadding = actionButtonPadding
                             ) {
                                 Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("파일 열기")
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    text = "파일 열기",
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                             FilledTonalButton(
                                 onClick = { showTemplateDialog = true },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(46.dp),
+                                contentPadding = actionButtonPadding
                             ) {
                                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("새 문서")
+                                Text(
+                                    text = "새 문서",
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                         Row(
@@ -262,19 +355,35 @@ fun HomeScreen(
                         ) {
                             OutlinedButton(
                                 onClick = onPickPdfConvert,
-                                modifier = Modifier.weight(1.2f)
+                                modifier = Modifier
+                                    .weight(1.2f)
+                                    .height(46.dp),
+                                contentPadding = actionButtonPadding
                             ) {
                                 Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("PDF → 한글 변환")
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    text = "PDF→한글 변환",
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                             OutlinedButton(
                                 onClick = onOpenSample,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(46.dp),
+                                contentPadding = actionButtonPadding
                             ) {
                                 Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("샘플 체험")
+                                Text(
+                                    text = "샘플 체험",
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                     }
@@ -384,8 +493,28 @@ fun HomeScreen(
                 }
             }
 
-            item { Spacer(Modifier.height(24.dp)) }
+            item {
+                Text(
+                    text = "HanDoc v${BuildConfig.VERSION_NAME} · Developed by Lebi_Cybereun",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp, bottom = 20.dp)
+                )
+            }
         }
+    }
+
+    if (showUpdateDialog && availableUpdate != null) {
+        AppUpdateDialog(
+            info = availableUpdate,
+            downloadProgress = updateDownloadProgress,
+            onDismiss = onDismissUpdateDialog,
+            onDownloadInstall = onStartUpdateDownload,
+            onOpenWebsite = { onOpenUpdateWebsite(availableUpdate.releasePageUrl) },
+            onSkip = onSkipUpdate
+        )
     }
 
     if (showTemplateDialog) {
@@ -514,4 +643,93 @@ private fun formatSize(bytes: Long): String {
         bytes < 1024 * 1024 -> "${"%.1f".format(bytes / 1024f)} KB"
         else -> "${"%.2f".format(bytes / (1024f * 1024f))} MB"
     }
+}
+
+@Composable
+private fun AppUpdateDialog(
+    info: AppUpdateInfo,
+    downloadProgress: Int?,
+    onDismiss: () -> Unit,
+    onDownloadInstall: () -> Unit,
+    onOpenWebsite: () -> Unit,
+    onSkip: () -> Unit
+) {
+    val isDownloading = downloadProgress != null
+    AlertDialog(
+        onDismissRequest = { if (!isDownloading) onDismiss() },
+        title = {
+            Text(
+                text = "새 버전 업데이트 (v${info.latestVersion})",
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = buildString {
+                        append("현재 v${info.currentVersion} → 최신 v${info.latestVersion}")
+                        if (info.apkSizeBytes > 0) {
+                            append(" (${formatSize(info.apkSizeBytes)})")
+                        }
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
+                if (info.releaseNotes.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = info.releaseNotes.take(600),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+                if (isDownloading) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "새 APK 다운로드 중... ${downloadProgress}%",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        LinearProgressIndicator(
+                            progress = { (downloadProgress ?: 0) / 100f },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDownloadInstall,
+                enabled = !isDownloading
+            ) {
+                Text(if (isDownloading) "다운로드 중..." else "지금 업데이트")
+            }
+        },
+        dismissButton = {
+            Row {
+                TextButton(
+                    onClick = onOpenWebsite,
+                    enabled = !isDownloading
+                ) {
+                    Text("웹사이트")
+                }
+                TextButton(
+                    onClick = onSkip,
+                    enabled = !isDownloading
+                ) {
+                    Text("나중에")
+                }
+            }
+        }
+    )
 }
